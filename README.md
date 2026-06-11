@@ -34,10 +34,10 @@ ft_irc/
 - Join
 - Invite
 - Kick
-- Quite
+- Quit
 
 ## Branch 3: Communication & Modes
 - Mode
 - Topic
 - Privmsg
-- File trsafer
+- File transfer

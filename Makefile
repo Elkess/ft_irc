@@ -1,13 +1,44 @@
-NAME = ircserv
+# Resources:
+#------------------------------------------------------------------------------#
 
-SRCS =	src/main.cpp src/Channel.cpp src/Client.cpp src/Server.cpp src/Utils.cpp \
-		src/Commands/CmdAuthenticate.cpp src/Commands/CmdChannel.cpp src/Commands/CmdMessage.cpp
+## Output:
+NAME		=	ircserv
 
-OBJS = $(SRCS:.cpp=.o)
-DEPS = $(SRCS:.cpp=.d)
+## Directories:
+D_OBJS		=	objs_and_deps
+I_ROOT		=	include
+D_ROOT		=	src
 
-CXX = c++
-CXXFLAGS = -Wall -Wextra -Werror -std=c++98 -MMD
+## C++ Files:
+F_ROOT		=	main.cpp Channel.cpp Client.cpp Server.cpp Utils.cpp \
+				Commands/CmdAuthenticate.cpp Commands/CmdChannel.cpp \
+				Commands/CmdMessage.cpp
+
+# Compilation:
+#------------------------------------------------------------------------------#
+
+## Shell Commands:
+CXX			=	c++
+CXXFLAGS	=	-Wall -Wextra -Werror -std=c++98 -MMD
+RM			=	rm -rf
+
+## Includes:
+INCLUDES	=	-I $(I_ROOT)
+
+## Sources:
+S_ROOT 		=	$(addprefix $(D_ROOT)/, $(F_ROOT))
+
+SRCS 		=	$(S_ROOT)
+
+# Objects and Dependencies:
+#------------------------------------------------------------------------------#
+
+OBJS_NAMES	=	$(notdir $(SRCS:.cpp=.o))
+OBJS		=	$(addprefix $(D_OBJS)/, $(OBJS_NAMES))
+DEPS 		=	$(OBJS:.o=.d)
+
+# Rules:
+#------------------------------------------------------------------------------#
 
 all: $(NAME)
 
@@ -15,14 +46,17 @@ $(NAME): $(OBJS)
 	@$(CXX) $(CXXFLAGS) $(OBJS) -o $(NAME)
 	@echo "\033[32m✔ Compilation successful!\033[0m"
 
-%.o: %.cpp
-	$(CXX) $(CXXFLAGS) -c $< -o $@
+$(D_OBJS):
+    @mkdir -p $(D_OBJS)
+
+$(D_OBJS)/%.o: %.cpp | $(D_OBJS)
+    $(CXX) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
 
 clean:
-	rm -f $(OBJS) $(DEPS)
+    $(RM) $(D_OBJS)
 
 fclean: clean
-	rm -f $(NAME)
+    $(RM) $(NAME)
 
 re: fclean all
 
