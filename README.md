@@ -34,7 +34,7 @@ ft_irc/
 - Join
 - Invite
 - Kick
-- Quite
+- Quit
 
 ## Branch 3: Communication & Modes(melkess)
 - Mode
