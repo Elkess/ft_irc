@@ -43,6 +43,7 @@ ft_irc/
 - File trsafer
 
 ## Noaziki Architecture Blueprint
+```
                      +----------------------------+
                      |         Main Loop          | <-- Signals (SIGINT)
                      |   (poll / select / kqueue) |
@@ -67,3 +68,4 @@ ft_irc/
                                                 | Command Parser /       | (Executes PASS, NICK,
                                                 | Authentication Engine  |  USER, PRIVMSG...)
                                                 +------------------------+
+```
