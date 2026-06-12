@@ -1,0 +1,198 @@
+#include "./include/Server.hpp"
+
+bool Server::signalReceived = false;
+
+Server::Server() : socketFd(-1)
+{}
+
+Server::Server(int port, const std::string& password)
+        : socketFd(-1), port(port), password(password)
+{}
+Server::~Server()
+{
+    close(socketFd);
+
+    for (std::map<int, Client*>::iterator it = clients.begin();
+        it != clients.end(); ++it)
+        delete it->second;
+
+    for (std::map<std::string, Channel*>::iterator it = channels.begin();
+        it != channels.end(); ++it)
+        delete it->second;
+}
+
+void Server::initServer()
+{
+    // Create Socket
+    socketFd = socket(AF_INET, SOCK_STREAM, 0);
+    if (socketFd < 0)
+        throw std::runtime_error("Error: socke() failed.\n");
+
+    configureSocket();
+    bindSocket();
+    listenSocket();
+
+    signal(SIGINT, Server::signalHandler);
+    runServer();
+}
+
+void Server::configureSocket()
+{
+    int opt = 1;
+    if (setsockopt(socketFd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0)
+    {
+        close(socketFd);
+        throw std::runtime_error("Error: setsockopt() failed.\n");
+    }
+    int flags = fcntl(socketFd, F_GETFL, 0);
+    if (flags == -1 || fcntl(socketFd, F_SETFL, flags | O_NONBLOCK) == -1)
+    {
+        close(socketFd);
+        throw std::runtime_error("Error: fcntl() failed.\n");
+    }
+}
+
+void Server::bindSocket()
+{
+    struct sockaddr_in serverAddr;
+
+    memset(&serverAddr, 0, sizeof(serverAddr));
+
+    serverAddr.sin_family = AF_INET;
+    serverAddr.sin_addr.s_addr = INADDR_ANY;
+    serverAddr.sin_port = htons(port);
+
+    if (bind(socketFd, (struct sockaddr *)&serverAddr, sizeof(serverAddr)))
+    {
+        close(socketFd);
+        throw std::runtime_error("Error: bind() failed.\n");
+    }
+}
+
+void Server::listenSocket()
+{
+    if (listen(socketFd, 128) < 0)
+    {
+        close(socketFd);
+        throw std::runtime_error("Error: listen() failed");
+    }
+
+    struct pollfd pollfd;
+    std::cout << "Server is runing on port: " << port << std::endl;
+    std::cout << "Server is waiting for connections..." << std::endl;
+    pollfd.fd = socketFd;
+    pollfd.events = POLLIN;
+    pollfd.revents = 0;
+    pollfds.push_back(pollfd);
+}
+
+void Server::runServer()
+{
+    while(!signalReceived)
+    {
+        int ret = poll(&pollfds[0], pollfds.size(), -1);
+
+        if (ret < 0)
+        {
+            if (signalReceived)
+            break;
+
+            throw std::runtime_error("Error: poll() failed.");
+        }
+
+        for (size_t i = 0; i < pollfds.size(); ++i)
+        {
+            if (pollfds[i].revents & POLLIN)
+            {
+                if (pollfds[i].fd == socketFd)
+                    acceptNewClient();
+                else
+                    receiveData(pollfds[i].fd);
+            }
+        }
+
+    }
+}
+
+void Server::acceptNewClient()
+{
+    struct sockaddr_in clientAddr;
+
+    memset(&clientAddr, 0, sizeof(clientAddr));
+    socklen_t   clientAddr_len = sizeof(clientAddr);
+    int client_socket_fd = accept(socketFd, (struct sockaddr*)&clientAddr, &clientAddr_len);
+    if (client_socket_fd < 0)
+    {
+        std::cerr << "Error: accept() failed.\n";
+        return ;
+    }
+
+    clients[client_socket_fd] = new Client(client_socket_fd);
+
+    int flags = fcntl(client_socket_fd, F_GETFL, 0);
+    if (flags == -1)
+    {
+        close(client_socket_fd);
+        throw std::runtime_error("Error: fcntl() failed.");
+    }
+    if (fcntl(client_socket_fd, F_SETFL, flags | O_NONBLOCK) == -1)
+        throw std::runtime_error("Error: fcntl() failed.");
+    std::cout << "New client connected: "
+                << client_socket_fd << std::endl;
+
+    struct pollfd pollfd;
+    pollfd.fd = client_socket_fd;
+    pollfd.events = POLLIN;
+    pollfd.revents = 0;
+    pollfds.push_back(pollfd);
+}
+
+void Server::receiveData(int _fd)
+{
+    char    buffer[1024];
+
+    ssize_t bytes = recv(_fd, buffer, sizeof(buffer) - 1, 0);
+    if (bytes == 0)
+    {
+        std::cout << "Client disconnected\n";
+        removeClient(_fd);
+        return;
+    }
+
+    if (bytes < 0)
+    {
+        if (errno == EAGAIN || errno == EWOULDBLOCK)
+            return;
+
+        removeClient(_fd);
+        return;
+    }
+
+    buffer[bytes] = '\0';
+    std::cout << "Received: " << buffer << std::endl;
+}
+
+void Server::removeClient(int _fd)
+{
+    close(_fd);
+
+    delete clients[_fd];
+    clients.erase(_fd);
+
+    for (std::vector<pollfd>::iterator it = pollfds.begin();
+        it != pollfds.end(); ++it)
+    {
+        if (it->fd == _fd)
+        {
+            pollfds.erase(it);
+            break;
+        }
+    }
+}
+
+void Server::signalHandler(int signum)
+{
+    (void)signum;
+    signalReceived = true;
+}
+
