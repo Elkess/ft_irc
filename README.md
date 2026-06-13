@@ -25,19 +25,47 @@ ft_irc/
         └── CmdMessage.cpp       # PRIVMSG routing logic
 ```
 
-## Branch 1: Core Infrastructure
+## Branch 1: Core Infrastructure(noaziki)
 - Server
 - Bot
 - Authentication
 
-## Branch 2: Channel Management
+## Branch 2: Channel Management(aessaber)
 - Join
 - Invite
 - Kick
 - Quit
 
-## Branch 3: Communication & Modes
+## Branch 3: Communication & Modes(melkess)
 - Mode
 - Topic
 - Privmsg
 - File transfer
+
+## Noaziki Architecture Blueprint
+```
+                     +----------------------------+
+                     |         Main Loop          | <-- Signals (SIGINT)
+                     |   (poll / select / kqueue) |
+                     +--------------+-------------+
+                                    |
+            +-----------------------+-----------------------+
+            | POLLIN on Server Socket                       | POLLIN on Client Socket
+            v                                               v
++-----------------------+                       +------------------------+
+| accept() New Client   |                       | recv() Raw Packet Data |
+| Set Non-blocking      |                       | Append to User Buffer  |
+| Create Client Instance|                       +-----------+------------+
++-----------------------+                                   |
+                                                            v
+                                                +------------------------+
+                                                | Extract Full Lines     | (Split by \r\n) 
+                                                | Loop Through Commands  |
+                                                +-----------+------------+
+                                                            |
+                                                            v
+                                                +------------------------+
+                                                | Command Parser /       | (Executes PASS, NICK,
+                                                | Authentication Engine  |  USER, PRIVMSG...)
+                                                +------------------------+
+```
