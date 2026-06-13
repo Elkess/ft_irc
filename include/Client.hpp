@@ -26,6 +26,34 @@ class Client
 		Client(int _fd);
 		~Client();
 
+		// Getters
+		int		getFd() const;
+		const std::string&	getNickname() const;
+		const std::string&	getUsername() const;
+		const std::string&	getHostname() const;
+		const std::string&	getRealname() const;
+		const std::string&	getBuffer() const;
+		std::string&		getBuffer();
+
+		bool	isAuthenticated() const;
+		bool	isRegistered() const;
+		bool	getOperatorStatus() const;
+
+		// Setters
+		void	setNickname(const std::string& nick);
+		void	setUsername(const std::string& user);
+		void	setHostname(const std::string& host);
+		void	setRealname(const std::string& real);
+		void	setAuthenticated(bool value);
+		void	setRegistered(bool value);
+		void	setOperatorStatus(bool value);
+
+		void	appendBuffer(const std::string& data);
+		void	clearBuffer();
+
+		// Helper
+		bool	canRegister() const;
+
 };
 
 

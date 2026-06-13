@@ -40,7 +40,7 @@ ft_irc/
 - Mode
 - Topic
 - Privmsg
-- File trsafer
+- File transfer
 
 ## Noaziki Architecture Blueprint
 ```

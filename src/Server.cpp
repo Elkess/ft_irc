@@ -1,4 +1,4 @@
-#include "./include/Server.hpp"
+#include "../include/Server.hpp"
 
 bool Server::signalReceived = false;
 
@@ -44,11 +44,10 @@ void Server::configureSocket()
         close(socketFd);
         throw std::runtime_error("Error: setsockopt() failed.\n");
     }
-    int flags = fcntl(socketFd, F_GETFL, 0);
-    if (flags == -1 || fcntl(socketFd, F_SETFL, flags | O_NONBLOCK) == -1)
+    if (fcntl(socketFd, F_SETFL, O_NONBLOCK) == -1)
     {
         close(socketFd);
-        throw std::runtime_error("Error: fcntl() failed.\n");
+        throw std::runtime_error("Error: fcntl() failed.");
     }
 }
 
@@ -119,31 +118,34 @@ void Server::acceptNewClient()
     struct sockaddr_in clientAddr;
 
     memset(&clientAddr, 0, sizeof(clientAddr));
-    socklen_t   clientAddr_len = sizeof(clientAddr);
-    int client_socket_fd = accept(socketFd, (struct sockaddr*)&clientAddr, &clientAddr_len);
+    socklen_t clientAddr_len = sizeof(clientAddr);
+
+    int client_socket_fd = accept(socketFd,
+                                  (struct sockaddr*)&clientAddr,
+                                  &clientAddr_len);
+
     if (client_socket_fd < 0)
     {
         std::cerr << "Error: accept() failed.\n";
-        return ;
+        return;
     }
 
-    clients[client_socket_fd] = new Client(client_socket_fd);
-
-    int flags = fcntl(client_socket_fd, F_GETFL, 0);
-    if (flags == -1)
+    if (fcntl(client_socket_fd, F_SETFL, O_NONBLOCK) == -1)
     {
         close(client_socket_fd);
         throw std::runtime_error("Error: fcntl() failed.");
     }
-    if (fcntl(client_socket_fd, F_SETFL, flags | O_NONBLOCK) == -1)
-        throw std::runtime_error("Error: fcntl() failed.");
+
+    clients[client_socket_fd] = new Client(client_socket_fd);
+
     std::cout << "New client connected: "
-                << client_socket_fd << std::endl;
+              << client_socket_fd << std::endl;
 
     struct pollfd pollfd;
     pollfd.fd = client_socket_fd;
     pollfd.events = POLLIN;
     pollfd.revents = 0;
+
     pollfds.push_back(pollfd);
 }
 
@@ -169,7 +171,20 @@ void Server::receiveData(int _fd)
     }
 
     buffer[bytes] = '\0';
-    std::cout << "Received: " << buffer << std::endl;
+
+    Client* client = clients[_fd];
+    client->appendBuffer(buffer);
+
+    std::string& data = client->getBuffer();
+    size_t pos;
+
+    while ((pos = data.find("\n")) != std::string::npos)
+    {
+        std::string line = data.substr(0, pos);
+        Message msg = parseMessage(line);
+        executeCommand(*this, client, msg);
+        data.erase(0, pos + 1);
+    }
 }
 
 void Server::removeClient(int _fd)
@@ -196,3 +211,17 @@ void Server::signalHandler(int signum)
     signalReceived = true;
 }
 
+const std::string& Server::getPassword() const
+{
+    return (password);
+}
+
+std::map<int, Client*>& Server::getClients()
+{
+    return (clients);
+}
+
+void Server::sendToClient(Client* client, const std::string& msg)
+{
+    send(client->getFd(), msg.c_str(), msg.size(), 0);
+}

@@ -12,8 +12,10 @@
 # include <iostream>
 # include <unistd.h>
 # include <csignal>
-# include "./include/Client.hpp"
-# include "./include/Channel.hpp"
+# include "Client.hpp"
+# include "Channel.hpp"
+# include "Utils.hpp"
+# include "Commands.hpp"
 
 class Server
 {
@@ -47,6 +49,11 @@ class Server
 		// Communication
 		void	receiveData(int fd);
 		static void	signalHandler(int signum);
+		void    sendToClient(Client* client, const std::string& msg);
+
+		// Getters
+		const std::string&	getPassword() const;
+    	std::map<int, Client*>&	getClients();
 };
 
 #endif

@@ -10,8 +10,13 @@ I_ROOT		=	include
 D_ROOT		=	src
 
 ## C++ Files:
-F_ROOT		=	main.cpp Channel.cpp Client.cpp Server.cpp Utils.cpp \
-				Commands/CmdAuthenticate.cpp Commands/CmdChannel.cpp \
+F_ROOT		=	main.cpp \
+				Channel.cpp \
+				Client.cpp \
+				Server.cpp \
+				Utils.cpp \
+				Commands/CmdAuthenticate.cpp \
+				Commands/CmdChannel.cpp \
 				Commands/CmdMessage.cpp
 
 # Compilation:
@@ -23,19 +28,16 @@ CXXFLAGS	=	-Wall -Wextra -Werror -std=c++98 -MMD
 RM			=	rm -rf
 
 ## Includes:
-INCLUDES	=	-I $(I_ROOT)
+INCLUDES	=	-I$(I_ROOT)
 
 ## Sources:
-S_ROOT 		=	$(addprefix $(D_ROOT)/, $(F_ROOT))
-
-SRCS 		=	$(S_ROOT)
+SRCS		=	$(addprefix $(D_ROOT)/,$(F_ROOT))
 
 # Objects and Dependencies:
 #------------------------------------------------------------------------------#
 
-OBJS_NAMES	=	$(notdir $(SRCS:.cpp=.o))
-OBJS		=	$(addprefix $(D_OBJS)/, $(OBJS_NAMES))
-DEPS 		=	$(OBJS:.o=.d)
+OBJS		=	$(patsubst $(D_ROOT)/%.cpp,$(D_OBJS)/%.o,$(SRCS))
+DEPS		=	$(OBJS:.o=.d)
 
 # Rules:
 #------------------------------------------------------------------------------#
@@ -43,20 +45,22 @@ DEPS 		=	$(OBJS:.o=.d)
 all: $(NAME)
 
 $(NAME): $(OBJS)
-	@$(CXX) $(CXXFLAGS) $(OBJS) -o $(NAME)
+	$(CXX) $(CXXFLAGS) $(OBJS) -o $(NAME)
 	@echo "\033[32m✔ Compilation successful!\033[0m"
 
 $(D_OBJS):
-    @mkdir -p $(D_OBJS)
+	@mkdir -p $(D_OBJS)
+	@mkdir -p $(D_OBJS)/Commands
 
-$(D_OBJS)/%.o: %.cpp | $(D_OBJS)
-    $(CXX) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
+$(D_OBJS)/%.o: $(D_ROOT)/%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
 
 clean:
-    $(RM) $(D_OBJS)
+	$(RM) $(D_OBJS)
 
 fclean: clean
-    $(RM) $(NAME)
+	$(RM) $(NAME)
 
 re: fclean all
 
