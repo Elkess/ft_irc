@@ -1,5 +1,6 @@
 #include "../../include/Commands.hpp"
 #include "../../include/Server.hpp"
+#include <string>
 
 static void tryRegister(Server& server, Client* client)
 {
@@ -92,12 +93,30 @@ void userCommand(Server& server, Client* client, const Message& msg)
 
 void executeCommand(Server& server, Client* client, const Message& msg)
 {
-    if (msg.command == "PASS")
+    const std::string   cmd = msg.command;
+    // Nouha's section
+    if (cmd == "PASS")
         passCommand(server, client, msg);
-    else if (msg.command == "NICK")
+    else if (cmd == "NICK")
         nickCommand(server, client, msg);
-    else if (msg.command == "USER")
+    else if (cmd == "USER")
         userCommand(server, client, msg);
+    // Aboda's section
+    // else if (cmd == "JOIN")
+    //     joinCommand(/*parameters*/);
+    // else if (cmd == "INVITE")
+    //     inviteCommand(/*parameters*/);
+    // else if (cmd == "KICK")
+    //     kickCommand(/*parameters*/);
+    // else if (cmd == "QUIT")
+    //     quitCommand(/*parameters*/);
+    // // Amona's section
+    // else if (cmd == "MODE")
+    //     modeCommand(/*parameters*/);
+    // else if (cmd == "TOPIC")
+    //     topicCommand(/*parameters*/);
+    // else if (cmd == "PRIVMSG")
+    //     privmsgCommand(/*parameters*/);
     else
         std::cout << "[UNKNOWN] " << msg.command << std::endl;
     // ADD YOUR COMDS

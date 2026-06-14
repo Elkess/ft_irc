@@ -17,7 +17,8 @@ F_ROOT		=	main.cpp \
 				Utils.cpp \
 				Commands/CmdAuthenticate.cpp \
 				Commands/CmdChannel.cpp \
-				Commands/CmdMessage.cpp
+				Commands/CmdMessage.cpp \
+				Commands/CmdMode.cpp \
 
 # Compilation:
 #------------------------------------------------------------------------------#
