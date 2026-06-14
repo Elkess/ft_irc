@@ -16,6 +16,6 @@ int main(int ac, char **av)
         server.initServer();
     }
     catch (const std::runtime_error& e) {
-        std::cerr << "Caught exception: " << e.what() << std::endl;
+        std::cerr << "Caught exception: " << e.what();
     }
 }

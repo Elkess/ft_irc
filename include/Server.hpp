@@ -54,6 +54,10 @@ class Server
 		// Getters
 		const std::string&	getPassword() const;
     	std::map<int, Client*>&	getClients();
+
+		// Helpers
+		Client*	findClientByNick(const std::string& nick);
+		bool	nicknameExists(const std::string& nick);
 };
 
 #endif

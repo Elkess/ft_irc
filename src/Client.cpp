@@ -1,19 +1,19 @@
 #include "../include/Client.hpp"
 
 Client::Client()
-    : fd(-1),
-      nickname(""), username(""),
-      hostname(""), realname(""),
-      buffer(""), authenticated(false),
-      registered(false), isOperator(false)
+	: fd(-1),
+	  nickname(""), username(""),
+	  hostname(""), realname(""),
+	  buffer(""), authenticated(false),
+	  registered(false), isOperator(false)
 {}
 
 Client::Client(int _fd)
-    : fd(_fd),
-      nickname(""), username(""),
-      hostname(""), realname(""),
-      buffer(""), authenticated(false),
-      registered(false), isOperator(false)
+	: fd(_fd),
+	  nickname(""), username(""),
+	  hostname(""), realname(""),
+	  buffer(""), authenticated(false),
+	  registered(false), isOperator(false)
 {}
 
 Client::~Client()
@@ -21,102 +21,125 @@ Client::~Client()
 
 int Client::getFd() const
 {
-    return (fd);
+	return (fd);
 }
 
 const std::string& Client::getNickname() const
 {
-    return (nickname);
+	return (nickname);
 }
 
 const std::string& Client::getUsername() const
 {
-    return (username);
+	return (username);
 }
 
 const std::string& Client::getHostname() const
 {
-    return (hostname);
+	return (hostname);
 }
 
 const std::string& Client::getRealname() const
 {
-    return (realname);
+	return (realname);
 }
 
 const std::string& Client::getBuffer() const
 {
-    return (buffer);
+	return (buffer);
 }
 
 std::string& Client::getBuffer()
 {
-    return (buffer);
+	return (buffer);
 }
 
 bool Client::isAuthenticated() const
 {
-    return (authenticated);
+	return (authenticated);
 }
 
 bool Client::isRegistered() const
 {
-    return (registered);
+	return (registered);
 }
 
 bool Client::getOperatorStatus() const
 {
-    return (isOperator);
+	return (isOperator);
 }
 
 void Client::setNickname(const std::string& nick)
 {
-    nickname = nick;
+	nickname = nick;
 }
 
 void Client::setUsername(const std::string& user)
 {
-    username = user;
+	username = user;
 }
 
 void Client::setHostname(const std::string& host)
 {
-    hostname = host;
+	hostname = host;
 }
 
 void Client::setRealname(const std::string& real)
 {
-    realname = real;
+	realname = real;
 }
 
 void Client::setAuthenticated(bool value)
 {
-    authenticated = value;
+	authenticated = value;
 }
 
 void Client::setRegistered(bool value)
 {
-    registered = value;
+	registered = value;
 }
 
 void Client::setOperatorStatus(bool value)
 {
-    isOperator = value;
+	isOperator = value;
 }
 
 void Client::appendBuffer(const std::string& data)
 {
-    buffer += data;
+	buffer += data;
 }
 
 void Client::clearBuffer()
 {
-    buffer.clear();
+	buffer.clear();
 }
 
 bool Client::canRegister() const
 {
-    return (authenticated &&
-        !nickname.empty() &&
-        !username.empty());
+	return (authenticated &&
+		!nickname.empty() &&
+		!username.empty());
+}
+
+bool Client::isValidNickname(const std::string& nick) const
+{
+	if (nick.empty() || nick.length() > 9)
+		return (false);
+
+	std::string special = "[]\\`^{}_";
+
+	if (!std::isalpha(static_cast<unsigned char>(nick[0]))
+		&& special.find(nick[0]) == std::string::npos)
+		return (false);
+
+	for (size_t i = 1; i < nick.length(); i++)
+	{
+		char c = nick[i];
+
+		if (!std::isalnum(static_cast<unsigned char>(c)) && c != '-'
+			&& special.find(c) == std::string::npos)
+			return (false);
+	}
+
+	return (true);
 }
