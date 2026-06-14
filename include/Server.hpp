@@ -54,6 +54,10 @@ class Server
 		// Getters
 		const std::string&	getPassword() const;
     	std::map<int, Client*>&	getClients();
+    	std::map<std::string, Channel*>& getChannels(); // DON'T PUSH
+
+		// helper funcs DON'T PUSH
+		Channel*	getChannel(const std::string name); // DON'T PUSH
 };
 
 #endif

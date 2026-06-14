@@ -111,8 +111,8 @@ void executeCommand(Server& server, Client* client, const Message& msg)
     // else if (cmd == "QUIT")
     //     quitCommand(/*parameters*/);
     // // Amona's section
-    // else if (cmd == "MODE")
-    //     modeCommand(/*parameters*/);
+    else if (cmd == "MODE")
+        modeCommand(server, *client, msg);
     // else if (cmd == "TOPIC")
     //     topicCommand(/*parameters*/);
     // else if (cmd == "PRIVMSG")

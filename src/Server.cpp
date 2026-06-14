@@ -221,6 +221,11 @@ std::map<int, Client*>& Server::getClients()
     return (clients);
 }
 
+std::map<std::string, Channel*>& Server::getChannels() // DON'T PUSH
+{
+	return (this->channels);
+}
+
 void Server::sendToClient(Client* client, const std::string& msg)
 {
     send(client->getFd(), msg.c_str(), msg.size(), 0);
