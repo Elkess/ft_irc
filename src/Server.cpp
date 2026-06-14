@@ -8,6 +8,7 @@ Server::Server() : socketFd(-1)
 Server::Server(int port, const std::string& password)
 		: socketFd(-1), port(port), password(password)
 {}
+
 Server::~Server()
 {
 	if (socketFd >= 0)
@@ -318,4 +319,9 @@ Client* Server::findClientByNick(const std::string& nick)
 bool Server::nicknameExists(const std::string& nick)
 {
 	return (findClientByNick(nick) != NULL);
+}
+
+Bot& Server::getBot()
+{
+	return (bot);
 }

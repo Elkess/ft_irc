@@ -7,8 +7,19 @@ static void tryRegister(Server& server, Client* client)
 	{
 		client->setRegistered(true);
 
-		server.sendToClient(client, ":ircserv 001 " +
-			client->getNickname() + " :Welcome to the IRC Network\r\n");
+		std::string nick = client->getNickname();
+
+		server.sendToClient(client, ":ircserv 001 " + nick +
+			" :Welcome to the IRC Network\r\n");
+
+		server.sendToClient(client, ":ircserv 002 " + nick +
+			" :Your host is ircserv\r\n");
+
+		server.sendToClient(client, ":ircserv 003 " + nick +
+			" :This server was created today\r\n");
+
+		server.sendToClient(client, ":ircserv 004 " + nick +
+			" ircserv 1.0 o o\r\n");
 
 		std::cout << "Client registered\n";
 	}
@@ -123,23 +134,36 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 		nickCommand(server, client, msg);
 	else if (cmd == "USER")
 		userCommand(server, client, msg);
-	// Aboda's section
+	else if (cmd == "PING")
+		pingCommand(server, client, msg);
+
+	else if (!client->isRegistered())
+	{
+		server.sendToClient(client,
+			":ircserv 451 :You have not registered\r\n");
+		return ;
+	}
+
+	// // Aboda's section
 	// else if (cmd == "JOIN")
-	//	 joinCommand(/*parameters*/);
+	// 	 joinCommand(/*parameters*/);
 	// else if (cmd == "INVITE")
-	//	 inviteCommand(/*parameters*/);
+	// 	 inviteCommand(/*parameters*/);
 	// else if (cmd == "KICK")
-	//	 kickCommand(/*parameters*/);
+	// 	 kickCommand(/*parameters*/);
 	// else if (cmd == "QUIT")
-	//	 quitCommand(/*parameters*/);
+	// 	 quitCommand(/*parameters*/);
 	// // Amona's section
 	// else if (cmd == "MODE")
-	//	 modeCommand(/*parameters*/);
+	// 	 modeCommand(/*parameters*/);
 	// else if (cmd == "TOPIC")
-	//	 topicCommand(/*parameters*/);
+	// 	 topicCommand(/*parameters*/);
 	// else if (cmd == "PRIVMSG")
-	//	 privmsgCommand(/*parameters*/);
+	// 	 privmsgCommand(/*parameters*/);
 	else
-		std::cout << "[UNKNOWN] " << msg.command << std::endl;
-	// ADD YOUR COMDS
+	{
+	    server.sendToClient(client,":ircserv 421 " +
+			cmd + " :Unknown command\r\n");
+	}
+	// // ADD YOUR COMDS
 }

@@ -41,8 +41,8 @@ class Client
 		void	setUsername(const std::string& user);
 		void	setHostname(const std::string& host);
 		void	setRealname(const std::string& real);
-		void	setRegistered(bool value);
 		void	setAuthenticated(bool value);
+		void	setRegistered(bool value);
 		void	setOperatorStatus(bool value);
 
 		void	appendBuffer(const std::string& data);

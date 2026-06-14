@@ -8,6 +8,8 @@ int main(int ac, char **av)
         return (1);
     }
 
+	std::srand(std::time(NULL));
+
     int port = atoi(av[1]);
     std::string password = av[2];
 

@@ -16,6 +16,7 @@
 # include "Channel.hpp"
 # include "Utils.hpp"
 # include "Commands.hpp"
+# include "Bot.hpp"
 
 class Server
 {
@@ -27,6 +28,7 @@ class Server
 		std::vector<pollfd> pollfds;
 		std::map<int, Client*> clients;
 		std::map<std::string, Channel*> channels;
+		Bot	bot;
 
 	public:
 		Server();
@@ -48,16 +50,19 @@ class Server
 		
 		// Communication
 		void	receiveData(int fd);
-		static void	signalHandler(int signum);
 		void    sendToClient(Client* client, const std::string& msg);
 
 		// Getters
 		const std::string&	getPassword() const;
     	std::map<int, Client*>&	getClients();
+		Bot&	getBot();
 
 		// Helpers
 		Client*	findClientByNick(const std::string& nick);
 		bool	nicknameExists(const std::string& nick);
+		
+		// Signals
+		static void	signalHandler(int signum);
 };
 
 #endif
