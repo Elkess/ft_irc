@@ -54,6 +54,9 @@ class Client
 		// Helper
 		bool	canRegister() const;
 
+		// Amino's mess
+		bool check_member(int client_fd) const;
+		void broadcast(const std::string& message, int sender_fd);
 };
 
 

@@ -54,11 +54,16 @@ class Server
 		// Getters
 		const std::string&	getPassword() const;
     	std::map<int, Client*>&	getClients();
+
+		// Amino's mess
     	std::map<std::string, Channel*>& getChannels(); // DON'T PUSH
 
-		// helper funcs DON'T PUSH
+		// Amino's mess
 		Channel*	getChannel(const std::string &name); // DON'T PUSH
 		Channel*	addChannel(const std::string &name); // DON'T PUSH
+		void		handlePrivmsg(int client_id, const std::vector<std::string>& s);
+		void		handleChannelPrivmsg(int client_fd, const std::string& ltarget, const std::string& message);
+		void		handleUserPrivmsg(int client_fd, const std::string& ltarget, const std::string& message);
 };
 
 #endif

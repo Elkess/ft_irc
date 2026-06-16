@@ -22,6 +22,7 @@ class Channel
     public:
 		Channel(){};
 		~Channel(){};
+		// Amino's mess
 		Channel(const std::string& _name) : name(_name)
 			{
 				inviteOnly = false;
@@ -40,6 +41,8 @@ class Channel
 		const std::string	getName();
 		bool	isMember(const std::string& nick) const;
 		bool	isOperator(const std::string& nickname) ;
+
+		void broadcast(const std::string& message, int sender_fd);
 };
 
 #endif

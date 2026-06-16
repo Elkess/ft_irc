@@ -2,6 +2,11 @@
 # include <iostream>
 #include <sstream>
 
+void	Channel::broadcast(const std::string& message, int sender_fd)
+{
+
+}
+
 size_t	Channel::getUserLimit() 
 {
 	return (this->userLimit);
