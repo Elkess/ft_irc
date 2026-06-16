@@ -123,7 +123,6 @@ void Server::runServer()
 				}
 
 				removeClient(fd);
-				pollfds.erase(pollfds.begin() + i);
 				continue;
 			}
 
@@ -132,7 +131,14 @@ void Server::runServer()
 				if (fd == socketFd)
 					acceptNewClient();
 				else
+				{
+					size_t oldSize = pollfds.size();
+
 					receiveData(fd);
+
+					if (pollfds.size() < oldSize)
+						continue;
+				}
 			}
 			++i;
 		}
@@ -212,9 +218,12 @@ void Server::receiveData(int _fd)
 	std::string& data = client->getBuffer();
 	size_t pos;
 
-	while ((pos = data.find("\r\n")) != std::string::npos)
+	while ((pos = data.find('\n')) != std::string::npos)
 	{
 		std::string line = data.substr(0, pos);
+
+		if (!line.empty() && line[line.size() - 1] == '\r')
+			line.erase(line.size() - 1);
 
 		if (!line.empty())
 		{
@@ -222,7 +231,7 @@ void Server::receiveData(int _fd)
 			executeCommand(*this, client, msg);
 		}
 
-		data.erase(0, pos + 2);
+		data.erase(0, pos + 1);
 	}
 }
 
@@ -282,25 +291,22 @@ void Server::sendToClient(Client* client, const std::string& msg)
 			continue;
 		}
 
-		if (sent <= 0)
+		if (sent == -1)
 		{
-		    if (errno == EINTR)
-		        continue;
-		    removeClient(fd);
-		    return ;
-		}
+			if (errno == EINTR)
+				continue;
 
-		if (errno == EINTR)
-			continue;
+			if (errno == EAGAIN || errno == EWOULDBLOCK)
+			{
+				std::cerr
+					<< "Warning: send buffer full for fd "
+					<< fd << "\n";
+				return ;
+			}
 
-		if (errno == EAGAIN || errno == EWOULDBLOCK)
-		{
-			std::cerr << "Warning: send buffer full for fd " << fd << "\n";
+			removeClient(fd);
 			return ;
 		}
-
-		removeClient(fd);
-		return ;
 	}
 }
 

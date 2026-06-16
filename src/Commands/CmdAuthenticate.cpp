@@ -21,7 +21,24 @@ static void tryRegister(Server& server, Client* client)
 		server.sendToClient(client, ":ircserv 004 " + nick +
 			" ircserv 1.0 o o\r\n");
 
-		std::cout << "Client registered\n";
+		std::cout << "Client registered: " << nick << "\n";
+	}
+}
+
+void capCommand(Server& server, Client* client, const Message& msg)
+{
+	if (!msg.args.empty() && msg.args[0] == "LS")
+		server.sendToClient(client, ":ircserv CAP * LS :\r\n");
+
+	else if (!msg.args.empty() && msg.args[0] == "REQ")
+	{
+		server.sendToClient(client, ":ircserv CAP * NAK :" +
+			msg.trailing + "\r\n");
+	}
+	else if (!msg.args.empty() && msg.args[0] == "END")
+	{
+		(void)server;
+		(void)client;
 	}
 }
 
@@ -29,10 +46,8 @@ void passCommand(Server& server, Client* client, const Message& msg)
 {
 	if (msg.args.empty())
 	{
-		server.sendToClient(
-			client,
-			":ircserv 461 PASS :Not enough parameters\r\n"
-		);
+		server.sendToClient(client,
+			":ircserv 461 PASS :Not enough parameters\r\n");
 		return ;
 	}
 
@@ -69,6 +84,13 @@ void nickCommand(Server& server, Client* client, const Message& msg)
 		return ;
 	}
 
+	if (!client->isAuthenticated())
+	{
+		server.sendToClient(client,
+			":ircserv 451 :You have not registered\r\n");
+		return ;
+	}
+
 	if (!client->isValidNickname(msg.args[0]))
 	{
 		server.sendToClient(client,
@@ -77,18 +99,29 @@ void nickCommand(Server& server, Client* client, const Message& msg)
 		return ;
 	}
 
-	std::string nick = msg.args[0];
+	std::string newNick = msg.args[0];
 
-	if (server.nicknameExists(nick))
+	if (newNick == client->getNickname())
+		return ;
+
+	if (server.nicknameExists(newNick))
 	{
 		server.sendToClient(client,
-		":ircserv 433 " + nick +
+		":ircserv 433 " + newNick +
 		" :Nickname is already in use\r\n");
 		return ;
 	}
 
-	client->setNickname(nick);
-	std::cout << "[NICK] set to " << nick << std::endl;
+	std::string oldNick = client->getNickname();
+	client->setNickname(newNick);
+	std::cout << "[NICK] " << (oldNick.empty() ? "(none)" : oldNick)
+			  << " -> " << newNick << std::endl;
+
+	if (client->isRegistered())
+	{
+		server.sendToClient(client,
+			":" + oldNick + " NICK :" + newNick + "\r\n");
+	}
 
 	tryRegister(server, client);
 }
@@ -99,6 +132,13 @@ void userCommand(Server& server, Client* client, const Message& msg)
 	{
 		server.sendToClient(client,
 		":ircserv 461 USER :Not enough parameters\r\n");
+		return ;
+	}
+
+	if (!client->isAuthenticated())
+	{
+		server.sendToClient(client,
+			":ircserv 451 :You have not registered\r\n");
 		return ;
 	}
 
@@ -125,7 +165,13 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 	std::string cmd = msg.command;
 
 	for (size_t i = 0; i < cmd.size(); i++)
-    	cmd[i] = std::toupper(static_cast<unsigned char>(cmd[i]));
+		cmd[i] = std::toupper(static_cast<unsigned char>(cmd[i]));
+
+	if (cmd == "CAP")
+	{
+		capCommand(server, client, msg);
+		return ;
+	}
 
 	// Nouha's section
 	if (cmd == "PASS")
@@ -144,7 +190,7 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 		return ;
 	}
 
-	// // Aboda's section
+	// Aboda's section
 	// else if (cmd == "JOIN")
 	// 	 joinCommand(/*parameters*/);
 	// else if (cmd == "INVITE")
@@ -153,7 +199,7 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 	// 	 kickCommand(/*parameters*/);
 	// else if (cmd == "QUIT")
 	// 	 quitCommand(/*parameters*/);
-	// // Amona's section
+	// Amona's section
 	// else if (cmd == "MODE")
 	// 	 modeCommand(/*parameters*/);
 	// else if (cmd == "TOPIC")
@@ -165,5 +211,4 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 	    server.sendToClient(client,":ircserv 421 " +
 			cmd + " :Unknown command\r\n");
 	}
-	// // ADD YOUR COMDS
 }

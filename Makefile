@@ -15,6 +15,7 @@ F_ROOT		=	main.cpp \
 				Client.cpp \
 				Server.cpp \
 				Utils.cpp \
+				Bot.cpp \
 				Commands/CmdAuthenticate.cpp \
 				Commands/CmdChannel.cpp \
 				Commands/CmdMessage.cpp \
