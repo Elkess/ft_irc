@@ -49,7 +49,7 @@ class Server
 		// Communication
 		void	receiveData(int fd);
 		static void	signalHandler(int signum);
-		void    sendToClient(Client* client, const std::string& msg);
+		void	sendToClient(Client* client, const std::string& msg);
 
 		// Getters
 		const std::string&	getPassword() const;
@@ -57,7 +57,8 @@ class Server
     	std::map<std::string, Channel*>& getChannels(); // DON'T PUSH
 
 		// helper funcs DON'T PUSH
-		Channel*	getChannel(const std::string name); // DON'T PUSH
+		Channel*	getChannel(const std::string &name); // DON'T PUSH
+		Channel*	addChannel(const std::string &name); // DON'T PUSH
 };
 
 #endif

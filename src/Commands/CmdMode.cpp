@@ -2,141 +2,171 @@
 #include "../../include/Channel.hpp"
 #include "../include/Server.hpp"
 
-Channel*	Server::getChannel(const std::string name) {
+void    applyMode(Server &server, Client &client, Channel& channel, char sign, char mode, const std::string& param);
+
+void    modeI(Channel& channel, const bool enable);
+void    modeT(Channel& channel, const bool enable);
+void    modeK(Server &server, Client &client, Channel& channel, const bool enable, const std::string& key);
+void    modeO(Server &server, Client &client, Channel& channel, bool enable, const std::string& nick);
+void    modeL(Server &server, Client &client, Channel& channel, const bool enable, const std::string& limit);
+
+Channel* Server::getChannel(const std::string &name) {
 	std::map<std::string, Channel*>::iterator it = channels.find(name);
 
-	if (it != channels.end())
+	if ( it != channels.end() )
 		return (it->second);
 	return (NULL);
 }
 
-void	modeCommand(Server &server, Client& client, const Message& msg) {
+void    modeCommand(Server &server, Client& client, const Message& msg) {
 
+	/* TEST */
+	if (!server.getChannel("tt"))
+	{
+		server.addChannel("tt");
+	}
+
+	/* TEST */
 	if ( !msg.args.size() )
 	{
-		std::cerr << "461_ERR_NEEDMOREPARAMS" << std::endl;
+		server.sendToClient(&client, ":ircserv 461 " + client.getNickname() + " MODE :Not enough parameters\r\n");
 		return ;
 	}
 
-	std::string	channelName = msg.args[0];
+	std::string channelName = msg.args[0];
 
 	if ( channelName[0] != '#' && channelName[0] != '&' )
 	{
-		std::cerr << "403_ERR_NOSUCHCHANNEL (bad prefix)" << std::endl;
+		server.sendToClient(&client, ":ircserv 403 " + client.getNickname() + " " + channelName + " :No such channel\r\n");
 		return ;
 	}
-	
-	Channel*	channel = server.getChannel(channelName);
+
+	channelName = channelName.substr(1);
+	Channel* channel = server.getChannel(channelName);
 	if (!channel)
 	{
-		std::cerr << "403_ERR_NOSUCHCHANNEL (bad prefix)" << std::endl;
+		server.sendToClient(&client, ":ircserv 403 " + client.getNickname() + " #" + channelName + " :No such channel\r\n");
 		return ;
 	}
 
 	if (msg.args.size() == 1)
 	{
-		const std::string	modes = channel->getInfos(client.getNickname());
+		const std::string   modes = channel->getInfos(client.getNickname());
 		std::cout << modes;
 		return ;
 	}
-	const std::string	modesString = msg.args[1];
+
+	if (!channel->isOperator(client.getNickname()))
+	{
+		// Real IRC: 482 <client> <channel> :You're not channel operator
+		server.sendToClient(&client, ":ircserv 482 " + client.getNickname() + " #" + channelName + " :You're not channel operator\r\n");
+		return ;
+	}
+
+	const std::string   modesString = msg.args[1];
+	size_t  index = 0;
+	char    sign = '+';
 	for (size_t i = 0; i < modesString.length(); i++)
 	{
-		char	c = modesString[i];
-		if ( c == '+' || c == '-')
+		char    m = modesString[i];
+		if ( m == '+' || m == '-') {
+			sign = m;
 			continue;
+		}
+
+		std::string param = "";
+		if (msg.args.size() > 2 + index)// #chann +i-l+k keeey
+			param = msg.args[2+index];
+		applyMode(server, client, *channel, sign, m, param);
+		if ( needsParam(m, sign) )
+			index++;
 	}
 }
 
-bool	validateModeCommand(Client& client,
-						Channel& channel,
-						const Message& msg) {
-
-						}
-
-void	applyMode(Channel& channel,
-				char sign,
-				char mode,
-				const std::string& param) {
-/*
-	switch(mode):
-
-	case 'i':
-		modeI(channel, sign == '+')
-		break
-
-	case 't':
-		modeT(channel, sign == '+')
-		break
-
-	case 'k':
-		modeK(channel, sign == '+', param)
-		break
-
-	case 'o':
-		modeO(channel, sign == '+', param)
-		break
-
-	case 'l':
-		modeL(channel, sign == '+', param)
-		break
-
-	default:
-		ignore or error
-*/
-				}
-
-void	modeI(Channel& channel, bool enable) {
-/*
-	if enable == true:
-		channel.inviteOnly = true
-	else:
-		channel.inviteOnly = false
-*/
-}
-void	modeT(Channel& channel, bool enable) {
-/*
-	if enable:
-		channel.topicRestricted = true
-	else:
-		channel.topicRestricted = false
-*/
-}
-void	modeK(Channel& channel, bool enable, const std::string& key) {
-/*
-	if enable:
-		if key is empty → error (must have key)
-		channel.key = key
-		channel.hasKey = true
-
-	else:
-		channel.key = ""
-		channel.hasKey = false
-*/
-}
-void	modeO(Channel& channel, bool enable, const std::string& nick) {
-/*
-	find client inside channel by nick
-
-	if not found → ERR_USERNOTINCHANNEL
-
-	if enable:
-		add to operators set
-	else:
-		remove from operators set
-*/
-}
-void	modeL(Channel& channel, bool enable, const std::string& limit) {
-/*
-	if enable:
-		convert limit to int
-		if invalid → ignore or error
-		channel.userLimit = limit
-		channel.hasLimit = true
-
-	else:
-		channel.hasLimit = false
-		channel.userLimit = 0
-*/
+bool    needsParam(char mode, char sign) {
+	if (mode == 'o' || mode == 'k')
+		return true; 
+	if (mode == 'l' && sign == '+')
+		return true;
+	return false;
 }
 
+void    applyMode(Server &server, Client &client, Channel& channel, char sign, char mode, const std::string& param)
+{
+	switch (mode)
+	{
+		case 'i':
+			modeI(channel, (sign == '+'));
+			break;
+		case 't':
+			modeT(channel, (sign == '+'));
+			break;
+		case 'k':
+			modeK(server, client, channel, (sign == '+'), param);
+			break;
+		case 'o':
+			modeO(server, client, channel, (sign == '+'), param);
+			break;
+		case 'l':
+			modeL(server, client, channel, (sign == '+'), param);
+			break;
+		default:
+			std::string modeStr(1, mode);
+			server.sendToClient(&client, ":ircserv 472 " + client.getNickname() + " " + modeStr + " :is unknown mode char to me\r\n");
+			break;
+	}
+}
+
+void    modeI(Channel& channel, const bool enable) {
+	channel.setinviteOnly(enable);
+}
+
+void    modeT(Channel& channel, bool enable) {
+	channel.setTopicProtected(enable);
+}
+
+void    modeK(Server &server, Client &client, Channel& channel, bool enable, const std::string& key) {
+	if (key.empty())
+	{
+		server.sendToClient(&client, ":ircserv 461 " + client.getNickname() + " MODE :Not enough parameters\r\n");
+		return ;
+	}
+
+	channel.setKey(key, enable);
+}
+
+void    modeO(Server &server, Client &client, Channel& channel, bool enable, const std::string& nick) {
+	if (!channel.isMember(nick))
+	{
+		server.sendToClient(&client, ":ircserv 441 " + client.getNickname() + " " + nick + " #" + channel.getName() + " :They aren't on that channel\r\n");
+		return;
+	}
+
+	channel.addOperator(client, nick, enable);
+}
+
+void    modeL(Server &server, Client &client, Channel& channel, bool enable, const std::string& limit) {
+	if (!enable)
+	{
+		channel.setLimit(0);
+		return ;
+	}
+
+	if (limit.empty())
+	{
+		server.sendToClient(&client, ":ircserv 461 " + client.getNickname() + " MODE :Not enough parameters\r\n");
+		return;
+	}
+
+	errno = 0;
+	char* end = NULL;
+
+	long	limitNumber = std::strtol(limit.c_str(), &end, 10);
+
+	if (end == limit.c_str() || *end != '\0' || errno == ERANGE || limitNumber < 0)
+	{
+		server.sendToClient(&client, ":ircserv 472 " + client.getNickname() + " l :Invalid mode parameter\r\n");
+		return;
+	}
+	channel.setLimit(limitNumber);
+}

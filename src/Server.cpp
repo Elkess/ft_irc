@@ -1,5 +1,12 @@
 #include "../include/Server.hpp"
 
+Channel* Server::addChannel(const std::string& name)
+{
+    Channel *channel = new Channel(name);
+    channels[name] = channel;
+    return channel;
+}
+
 bool Server::signalReceived = false;
 
 Server::Server() : socketFd(-1)

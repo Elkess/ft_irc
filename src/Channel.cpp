@@ -1,5 +1,22 @@
 #include "../include/Channel.hpp"
+# include <iostream>
 #include <sstream>
+
+size_t	Channel::getUserLimit() 
+{
+	return (this->userLimit);
+}
+const std::string	Channel::getName() {
+	return (this->name);
+}
+
+bool Channel::isOperator(const std::string& nickname) {
+	std::map<std::string, Client*>::iterator it = operators.find(nickname);
+	
+	if (it != operators.end())
+		return true;
+	return false;
+}
 
 const std::string Channel::getModes()
 {
@@ -31,4 +48,36 @@ const std::string	Channel::getInfos(const std::string &nick)
 		<< this->creationTime << "\r\n";
 
 	return (oss.str());
+}
+
+void	Channel::setinviteOnly(const bool enable) {
+	this->inviteOnly = enable;
+}
+
+void	Channel::setTopicProtected(const bool enable) {
+	this->topicProtected = enable;
+}
+
+void	Channel::setKey(const std::string &key, const bool enable) {
+	if (enable)
+		this->key = key;
+	else
+		this->key.clear();
+}
+
+bool Channel::isMember(const std::string& nick) const
+{
+	return (members.find(nick) != members.end());
+}
+
+void	Channel::addOperator(Client &client, const std::string &nick, bool enable) {
+	if (enable)
+		this->operators[nick] = this->members[nick];
+	else
+		this->operators.erase(nick);
+		client.setOperatorStatus(enable);
+}
+
+void	Channel::setLimit(const size_t &limit) {
+	this->userLimit = limit;
 }
