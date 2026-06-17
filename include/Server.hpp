@@ -61,9 +61,9 @@ class Server
 		// Amino's mess
 		Channel*	getChannel(const std::string &name); // DON'T PUSH
 		Channel*	addChannel(const std::string &name); // DON'T PUSH
-		void		handlePrivmsg(int client_id, const std::vector<std::string>& s);
-		void		handleChannelPrivmsg(int client_fd, const std::string& ltarget, const std::string& message);
-		void		handleUserPrivmsg(int client_fd, const std::string& ltarget, const std::string& message);
+		void		handlePrivmsg(Client &client, const Message &msg);
+		void		handleChannelPrivmsg(Client &client, const std::string& ltarget, const std::string& message);
+		void		handleUserPrivmsg(Client &client, const std::string& ltarget, const std::string& message);
 };
 
 #endif

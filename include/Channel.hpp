@@ -6,7 +6,9 @@
 # include <set>
 # include "Client.hpp"
 
-class Channel
+class Server;
+
+class	Channel
 {
 	private:
 		std::string						name;// how users find and join the channel JOIN #name
@@ -42,7 +44,7 @@ class Channel
 		bool	isMember(const std::string& nick) const;
 		bool	isOperator(const std::string& nickname) ;
 
-		void broadcast(const std::string& message, int sender_fd);
+		void	broadcast(Server &server, const std::string& message, Client &client);
 };
 
 #endif

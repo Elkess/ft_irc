@@ -19,6 +19,7 @@ F_ROOT		=	main.cpp \
 				Commands/CmdChannel.cpp \
 				Commands/CmdMessage.cpp \
 				Commands/CmdMode.cpp \
+				Commands/CmdPrivmsg.cpp \
 
 # Compilation:
 #------------------------------------------------------------------------------#

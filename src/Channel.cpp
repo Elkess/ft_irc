@@ -1,16 +1,26 @@
 #include "../include/Channel.hpp"
+#include "../include/Server.hpp"
 # include <iostream>
 #include <sstream>
 
-void	Channel::broadcast(const std::string& message, int sender_fd)
+void	Channel::broadcast(Server &server, const std::string& message, Client &client)
 {
+	std::map<std::string, Client*>::iterator it = this->members.begin();
+	for (; it != this->members.end(); it++)
+	{
+		const int	fd = it->second->getFd();
+		if ( fd == client.getFd() )
+			continue ;
 
+		server.sendToClient(&client, message);
+	}
 }
 
 size_t	Channel::getUserLimit() 
 {
 	return (this->userLimit);
 }
+
 const std::string	Channel::getName() {
 	return (this->name);
 }

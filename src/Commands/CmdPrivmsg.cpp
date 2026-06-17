@@ -1,6 +1,7 @@
 #include "../../include/Server.hpp"
 #include "../../include/Client.hpp"
 
+
 std::string	toLowerCase(const std::string s)
 {
 	const size_t	len = s.length();
@@ -12,53 +13,87 @@ std::string	toLowerCase(const std::string s)
 	return (lower_s);
 }
 
-void	Server::handlePrivmsg(int client_id, const std::vector<std::string>& s)
+void	Server::handlePrivmsg(Client &client, const Message &msg)
 {
-	if (!this->clients[client_id]->isRegistered())
+	const std::vector<std::string>	args = msg.args;
+	const std::string				message = msg.trailing;
+
+	if (!client.isRegistered())
 	{
-		this->sendToClient(this->clients[client_id], ":ircserv 451 :You have not registered");
+		this->sendToClient(&client, ":ircserv 451 :You have not registered");
 		return ;
 	}
 
-	if (s.size() < 2 || s[1].empty())
+	if (message.empty())
 	{
-		this->sendToClient(this->clients[client_id], ":ircserv 412 :No text to send");
+		this->sendToClient(&client, ":ircserv 411 :No recipient given PRIVMSG");
 		return ;
 	}
 
-	const std::string	target =	s[0];
-	const std::string	message = s[1];
+	if (args.size() != 1)
+	{
+		this->sendToClient(&client, ":ircserv 412 :No text to send");
+		return ;
+	}
+
+	const std::string	target = args[0];
+	if (target.empty())
+	{
+		this->sendToClient(&client, ":ircserv 411 :No recipient given PRIVMSG");
+		return;
+	}
+
 	const std::string	lower_target = toLowerCase(target);
 
 	if (lower_target[0] == '#' || lower_target[0] == '&')
-		handleChannelPrivmsg(client_id, lower_target, message);
+		handleChannelPrivmsg(client, lower_target, message);
 	else
-		handleUserPrivmsg(client_id, lower_target, message);
+		handleUserPrivmsg(client, lower_target, message);
 }
 
-void	Server::handleChannelPrivmsg(int client_id, const std::string &target, const std::string &message)
+void	Server::handleChannelPrivmsg(Client &sender, const std::string &target, const std::string &message)
 {
 	std::map<std::string, Channel*>::iterator it = this->channels.find(target);
 
-	Client *sender = this->clients[client_id];
 	if (it == this->channels.end())
 	{
-		this->sendToClient(sender, "403 " + target + " :No such channel");
+		this->sendToClient(&sender, "403 " + target + " :No such channel");
 		return ;
 	}
 
 	Channel	*channel = it->second;
-	if (channel->isMember(sender->getNickname()))
+	if (channel->isMember(sender.getNickname()))
 	{
-		this->sendToClient(sender, "404 " + target + " :Cannot send to channel");
+		this->sendToClient(&sender, "404 " + target + " :Cannot send to channel");
 		return ;
 	}
 
-	const std::string	privmsg = ":" + sender->getNickname() + "!" + sender->getUsername();
-								+ "@" + sender->getHostname() + " PRIVMSG " + target + ":"
+	const std::string	privmsg = ":" + sender.getNickname() + "!" + sender.getUsername();
+								+ "@" + sender.getHostname() + " PRIVMSG " + target + ":"
 								+ message + "\r\n";
 
-	channel->broadcast(message, client_id);
+	channel->broadcast(*this, message, sender);
 }
 
+void	Server::handleUserPrivmsg(Client &sender, const std::string& target, const std::string& message) {
+	std::map<int, Client*>::iterator it = this->clients.begin();
 
+	Client	*target_client = NULL;
+	for (; it != this->clients.end(); it++)
+	{
+		if (it->second->getNickname() == target)
+			target_client = it->second;
+	}
+
+	if (!target_client)
+	{
+		this->sendToClient(&sender, "401 " + target + " :No such nick/channel");
+		return ;
+	}
+
+	std::string	formattedMsg = ":" + sender.getNickname() + "!" + sender.getUsername() 
+								+ "@" + sender.getHostname() + " PRIVMSG " + target_client->getNickname() 
+								+ " :" + message + "\r\n";
+
+	this->sendToClient(&sender, message);
+}

@@ -115,8 +115,8 @@ void executeCommand(Server& server, Client* client, const Message& msg)
         modeCommand(server, *client, msg);
     // else if (cmd == "TOPIC")
     //     topicCommand(/*parameters*/);
-    // else if (cmd == "PRIVMSG")
-    //     privmsgCommand(/*parameters*/);
+    else if (cmd == "PRIVMSG")
+		server.handlePrivmsg(*client, msg);
     else
         std::cout << "[UNKNOWN] " << msg.command << std::endl;
     // ADD YOUR COMDS
