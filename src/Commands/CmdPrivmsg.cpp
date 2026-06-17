@@ -1,7 +1,6 @@
 #include "../../include/Server.hpp"
 #include "../../include/Client.hpp"
 
-
 std::string	toLowerCase(const std::string s)
 {
 	const size_t	len = s.length();
@@ -24,31 +23,34 @@ void	Server::handlePrivmsg(Client &client, const Message &msg)
 		return ;
 	}
 
-	if (message.empty())
+	if (args.empty() || args[0].empty())
 	{
 		this->sendToClient(&client, ":ircserv 411 :No recipient given PRIVMSG");
 		return ;
 	}
 
-	if (args.size() != 1)
+	if (message.empty())
 	{
 		this->sendToClient(&client, ":ircserv 412 :No text to send");
 		return ;
 	}
 
-	const std::string	target = args[0];
-	if (target.empty())
+	const std::string	targets = args[0];
+	std::stringstream	ss(targets);
+	std::string			target;
+
+	while (std::getline(ss, target, ','))
 	{
-		this->sendToClient(&client, ":ircserv 411 :No recipient given PRIVMSG");
-		return;
+		if (target.empty())
+			continue ;
+
+		const std::string	lower_target = toLowerCase(target);
+
+		if (lower_target[0] == '#' || lower_target[0] == '&')
+			handleChannelPrivmsg(client, lower_target, message);
+		else
+			handleUserPrivmsg(client, lower_target, message);
 	}
-
-	const std::string	lower_target = toLowerCase(target);
-
-	if (lower_target[0] == '#' || lower_target[0] == '&')
-		handleChannelPrivmsg(client, lower_target, message);
-	else
-		handleUserPrivmsg(client, lower_target, message);
 }
 
 void	Server::handleChannelPrivmsg(Client &sender, const std::string &target, const std::string &message)
