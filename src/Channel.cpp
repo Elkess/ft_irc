@@ -16,6 +16,19 @@ void	Channel::broadcast(Server &server, const std::string& message, Client &clie
 	}
 }
 
+void	Channel::setTopic(const std::string &topic) {
+	this->topic = topic;
+}
+
+const std::string	Channel::getTopic(){
+	return (this->topic);
+}
+
+const std::map<std::string, Client*>&	Channel::getMembers() const
+{
+	return members;
+}
+
 size_t	Channel::getUserLimit() 
 {
 	return (this->userLimit);
@@ -24,6 +37,11 @@ size_t	Channel::getUserLimit()
 const std::string	Channel::getName() {
 	return (this->name);
 }
+
+bool	Channel::isTopicProtected() {
+	return (this->topicProtected);
+}
+
 
 bool Channel::isOperator(const std::string& nickname) {
 	std::map<std::string, Client*>::iterator it = operators.find(nickname);

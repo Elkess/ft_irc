@@ -13,7 +13,7 @@ std::string	toLowerCase(const std::string s)
 }
 
 void	Server::handlePrivmsg(Client &client, const Message &msg)
-{
+ {
 	const std::vector<std::string>	args = msg.args;
 	const std::string				message = msg.trailing;
 

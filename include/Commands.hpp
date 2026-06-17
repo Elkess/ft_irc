@@ -14,7 +14,7 @@ void    userCommand(Server& server, Client* client, const Message& msg);
 
 // Mode funcs
 void	modeCommand(Server &server, Client& client, const Message& msg);
-
+void	topicCommand(Server &server, Client &client, const Message &message);
 
 
 bool	needsParam(char mode, char sign);

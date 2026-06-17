@@ -64,6 +64,7 @@ class Server
 		void		handlePrivmsg(Client &client, const Message &msg);
 		void		handleChannelPrivmsg(Client &client, const std::string& ltarget, const std::string& message);
 		void		handleUserPrivmsg(Client &client, const std::string& ltarget, const std::string& message);
+		void		broadcastToChannel(Channel& channel, const std::string& message);
 };
 
 #endif

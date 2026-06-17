@@ -20,6 +20,7 @@ F_ROOT		=	main.cpp \
 				Commands/CmdMessage.cpp \
 				Commands/CmdMode.cpp \
 				Commands/CmdPrivmsg.cpp \
+				Commands/CmdTopic.cpp \
 
 # Compilation:
 #------------------------------------------------------------------------------#

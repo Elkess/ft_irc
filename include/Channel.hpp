@@ -32,10 +32,14 @@ class	Channel
 				userLimit = 0;
 				creationTime = time(NULL);
 			}
+		const std::map<std::string, Client*>&	getMembers() const;
 		const std::string	getInfos(const std::string& nick);
 		const std::string	getModes();
 		void	setinviteOnly(const bool enable);
 		void	setTopicProtected(const bool enable);
+		void	setTopic(const std::string &topic);
+		const std::string	getTopic();
+		bool	isTopicProtected();
 		void	setKey(const std::string &key, const bool enable);
 		void	addOperator(Client &client, const std::string &nick, const bool enable);
 		void	setLimit(const size_t &limit);
