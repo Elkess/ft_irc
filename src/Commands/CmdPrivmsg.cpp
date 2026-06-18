@@ -80,7 +80,7 @@ void	Server::handleChannelPrivmsg(Client &sender, const std::string &target, con
 void	Server::handleUserPrivmsg(Client &sender, const std::string& target, const std::string& message) {
 	std::map<int, Client*>::iterator it = this->clients.begin();
 
-	Client	*target_client = NULL;
+	Client	*target_client = NULL; // Client *target_client = findClientByNick(target);
 	for (; it != this->clients.end(); it++)
 	{
 		if (it->second->getNickname() == target)
