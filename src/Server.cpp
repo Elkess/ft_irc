@@ -120,19 +120,6 @@ void Server::runServer()
 			short &re = pollfds[i].revents;
 			int fd = pollfds[i].fd;
 
-			if (re & (POLLERR | POLLHUP | POLLNVAL))
-			{
-				if (fd == socketFd)
-				{
-					std::cerr << "Fatal: listening socket failure\n";
-					signalReceived = true;
-					return ;
-				}
-
-				removeClient(fd);
-				continue;
-			}
-
 			if (re & POLLIN)
 			{
 				if (fd == socketFd)
@@ -146,6 +133,19 @@ void Server::runServer()
 					if (pollfds.size() < oldSize)
 						continue;
 				}
+			}
+		
+			if (re & (POLLERR | POLLHUP | POLLNVAL))
+			{
+				if (fd == socketFd)
+				{
+					std::cerr << "Fatal: listening socket failure\n";
+					signalReceived = true;
+					return ;
+				}
+
+				removeClient(fd);
+				continue;
 			}
 			++i;
 		}

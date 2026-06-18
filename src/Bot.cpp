@@ -141,3 +141,4 @@ std::string Bot::getDefinition() const
 	int size = sizeof(answers) / sizeof(answers[0]);
 	return (answers[std::rand() % size]);
 }
+

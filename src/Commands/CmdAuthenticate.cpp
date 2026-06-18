@@ -7,19 +7,19 @@ static void tryRegister(Server& server, Client* client)
 	{
 		client->setRegistered(true);
 
-		std::string nick = client->getNickname();
+		const std::string& nick = client->getNickname();
 
 		server.sendToClient(client, ":ircserv 001 " + nick +
-			" :Welcome to the IRC Network\r\n");
+			" :Welcome to the IRC Network " + nick + "!" + client->getUsername() + "@" + client->getHostname() + "\r\n");
 
 		server.sendToClient(client, ":ircserv 002 " + nick +
-			" :Your host is ircserv\r\n");
+			" :Your host is ircserv, running version 1.0\r\n");
 
 		server.sendToClient(client, ":ircserv 003 " + nick +
 			" :This server was created today\r\n");
 
 		server.sendToClient(client, ":ircserv 004 " + nick +
-			" ircserv 1.0 o o\r\n");
+			" ircserv 1.0 o itkol\r\n");
 
 		std::cout << "Client registered: " << nick << "\n";
 	}
@@ -29,99 +29,78 @@ void capCommand(Server& server, Client* client, const Message& msg)
 {
 	if (!msg.args.empty() && msg.args[0] == "LS")
 		server.sendToClient(client, ":ircserv CAP * LS :\r\n");
-
 	else if (!msg.args.empty() && msg.args[0] == "REQ")
-	{
-		server.sendToClient(client, ":ircserv CAP * NAK :" +
-			msg.trailing + "\r\n");
-	}
-	else if (!msg.args.empty() && msg.args[0] == "END")
-	{
-		(void)server;
-		(void)client;
-	}
+		server.sendToClient(client, ":ircserv CAP * NAK :" + msg.trailing + "\r\n");
 }
 
 void passCommand(Server& server, Client* client, const Message& msg)
 {
-	if (msg.args.empty())
+	if (msg.args.empty() && msg.trailing.empty())
 	{
-		server.sendToClient(client,
-			":ircserv 461 PASS :Not enough parameters\r\n");
+		server.sendToClient(client, ":ircserv 461 PASS :Not enough parameters\r\n");
 		return ;
 	}
 
 	if (client->isRegistered())
 	{
-		server.sendToClient(client,
-		":ircserv 462 :You may not reregister\r\n");
+		server.sendToClient(client, ":ircserv 462 :You may not reregister\r\n");
 		return ;
 	}
 
 	if (client->isAuthenticated())
 		return ;
 
-	if (msg.args[0] == server.getPassword())
+	const std::string& attempt = msg.args.empty() ? msg.trailing : msg.args[0];
+
+	if (attempt == server.getPassword())
 	{
 		client->setAuthenticated(true);
-		std::cout << "[PASS] OK\n";
+		std::cout << "[PASS] Client authenticated\n";
 	}
 	else
-	{
-		server.sendToClient(client,
-		":ircserv 464 :Password incorrect\r\n");
-	}
+		server.sendToClient(client, ":ircserv 464 :Password incorrect\r\n");
 
 	tryRegister(server, client);
 }
 
 void nickCommand(Server& server, Client* client, const Message& msg)
 {
-	if (msg.args.empty())
+	const std::string nick = msg.args.empty() ? msg.trailing : msg.args[0];
+
+	if (nick.empty())
 	{
-		server.sendToClient(client,
-			":ircserv 431 :No nickname given\r\n");
+		server.sendToClient(client, ":ircserv 431 :No nickname given\r\n");
 		return ;
 	}
 
 	if (!client->isAuthenticated())
 	{
-		server.sendToClient(client,
-			":ircserv 451 :You have not registered\r\n");
+		server.sendToClient(client, ":ircserv 451 :You have not registered\r\n");
 		return ;
 	}
 
-	if (!client->isValidNickname(msg.args[0]))
+	if (!client->isValidNickname(nick))
 	{
-		server.sendToClient(client,
-			":ircserv 432 " + msg.args[0] +
-			" :Erroneous nickname\r\n");
+		server.sendToClient(client, ":ircserv 432 " + nick + " :Erroneous nickname\r\n");
 		return ;
 	}
 
-	std::string newNick = msg.args[0];
-
-	if (newNick == client->getNickname())
+	if (nick == client->getNickname())
 		return ;
 
-	if (server.nicknameExists(newNick))
+	if (server.nicknameExists(nick))
 	{
-		server.sendToClient(client,
-		":ircserv 433 " + newNick +
-		" :Nickname is already in use\r\n");
+		server.sendToClient(client, ":ircserv 433 * " + nick + " :Nickname is already in use\r\n");
 		return ;
 	}
 
-	std::string oldNick = client->getNickname();
-	client->setNickname(newNick);
-	std::cout << "[NICK] " << (oldNick.empty() ? "(none)" : oldNick)
-			  << " -> " << newNick << std::endl;
+	const std::string oldNick = client->getNickname();
+	client->setNickname(nick);
+	std::cout << "[NICK] " << (oldNick.empty() ? "(none)" : oldNick) << " -> " << nick << "\n";
 
+	// Notify only if already registered (nick change mid-session)
 	if (client->isRegistered())
-	{
-		server.sendToClient(client,
-			":" + oldNick + " NICK :" + newNick + "\r\n");
-	}
+		server.sendToClient(client, ":" + oldNick + " NICK :" + nick + "\r\n");
 
 	tryRegister(server, client);
 }
@@ -130,22 +109,19 @@ void userCommand(Server& server, Client* client, const Message& msg)
 {
 	if (msg.args.size() < 3 || msg.trailing.empty())
 	{
-		server.sendToClient(client,
-		":ircserv 461 USER :Not enough parameters\r\n");
+		server.sendToClient(client, ":ircserv 461 USER :Not enough parameters\r\n");
 		return ;
 	}
 
 	if (!client->isAuthenticated())
 	{
-		server.sendToClient(client,
-			":ircserv 451 :You have not registered\r\n");
+		server.sendToClient(client, ":ircserv 451 :You have not registered\r\n");
 		return ;
 	}
 
 	if (client->isRegistered())
 	{
-		server.sendToClient(client,
-		":ircserv 462 :You may not reregister\r\n");
+		server.sendToClient(client, ":ircserv 462 :You may not reregister\r\n");
 		return ;
 	}
 
@@ -153,9 +129,8 @@ void userCommand(Server& server, Client* client, const Message& msg)
 	client->setHostname(msg.args[1]);
 	client->setRealname(msg.trailing);
 
-	std::cout << "[USER] set\n";
-	std::cout << " username: " << client->getUsername() << std::endl;
-	std::cout << " realname: " << client->getRealname() << std::endl;
+	std::cout << "[USER] set — username: " << client->getUsername()
+			  << " realname: " << client->getRealname() << "\n";
 
 	tryRegister(server, client);
 }
@@ -163,35 +138,45 @@ void userCommand(Server& server, Client* client, const Message& msg)
 void executeCommand(Server& server, Client* client, const Message& msg)
 {
 	std::string cmd = msg.command;
-
 	for (size_t i = 0; i < cmd.size(); i++)
 		cmd[i] = std::toupper(static_cast<unsigned char>(cmd[i]));
 
+	// CAP is always allowed (capability negotiation happens before auth)
 	if (cmd == "CAP")
 	{
 		capCommand(server, client, msg);
 		return ;
 	}
 
-	// Nouha's section
 	if (cmd == "PASS")
-		passCommand(server, client, msg);
-	else if (cmd == "NICK")
-		nickCommand(server, client, msg);
-	else if (cmd == "USER")
-		userCommand(server, client, msg);
-	else if (cmd == "PING")
-		pingCommand(server, client, msg);
-
-	else if (!client->isRegistered())
 	{
-		server.sendToClient(client,
-			":ircserv 451 :You have not registered\r\n");
+		passCommand(server, client, msg);
+		return ;
+	}
+	if (cmd == "NICK")
+	{
+		nickCommand(server, client, msg);
+		return ;
+	}
+	if (cmd == "USER")
+	{
+		userCommand(server, client, msg);
+		return ;
+	}
+	if (cmd == "PING")
+	{
+		pingCommand(server, client, msg);
 		return ;
 	}
 
-	// Aboda's section
-	// else if (cmd == "JOIN")
+	if (!client->isRegistered())
+	{
+		server.sendToClient(client, ":ircserv 451 :You have not registered\r\n");
+		return ;
+	}
+
+	// Aessaber's section
+	// if (cmd == "JOIN")
 	// 	 joinCommand(/*parameters*/);
 	// else if (cmd == "INVITE")
 	// 	 inviteCommand(/*parameters*/);
@@ -199,7 +184,7 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 	// 	 kickCommand(/*parameters*/);
 	// else if (cmd == "QUIT")
 	// 	 quitCommand(/*parameters*/);
-	// Amona's section
+	// Melkess's section
 	else if (cmd == "MODE")
 		modeCommand(server, *client, msg);
 	else if (cmd == "TOPIC")
@@ -207,8 +192,5 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 	else if (cmd == "PRIVMSG")
 		server.handlePrivmsg(*client, msg);
 	else
-	{
-	    server.sendToClient(client,":ircserv 421 " +
-			cmd + " :Unknown command\r\n");
-	}
+		server.sendToClient(client, ":ircserv 421 " + cmd + " :Unknown command\r\n");
 }
