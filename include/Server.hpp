@@ -16,6 +16,7 @@
 # include "Channel.hpp"
 # include "Utils.hpp"
 # include "Commands.hpp"
+# include "Bot.hpp"
 
 class Server
 {
@@ -27,6 +28,7 @@ class Server
 		std::vector<pollfd> pollfds;
 		std::map<int, Client*> clients;
 		std::map<std::string, Channel*> channels;
+		Bot	bot;
 
 	public:
 		Server();
@@ -47,16 +49,17 @@ class Server
 		void	removeClient(int _fd);
 		
 		// Communication
-		void	receiveData(int fd);
-		static void	signalHandler(int signum);
-		void	sendToClient(Client* client, const std::string& msg);
+    void	  receiveData(int fd);
+		void    sendToClient(Client* client, const std::string& msg);
+
 
 		// Getters
 		const std::string&	getPassword() const;
-    	std::map<int, Client*>&	getClients();
+    std::map<int, Client*>&	getClients();
+    Bot&	getBot();
 
 		// Amino's mess
-    	std::map<std::string, Channel*>& getChannels(); // DON'T PUSH
+    std::map<std::string, Channel*>& getChannels(); // DON'T PUSH
 
 		// Amino's mess
 		Channel*	getChannel(const std::string &name); // DON'T PUSH
@@ -65,6 +68,13 @@ class Server
 		void		handleChannelPrivmsg(Client &client, const std::string& ltarget, const std::string& message);
 		void		handleUserPrivmsg(Client &client, const std::string& ltarget, const std::string& message);
 		void		broadcastToChannel(Channel& channel, const std::string& message);
+
+		// Helpers
+		Client*	findClientByNick(const std::string& nick);
+		bool	nicknameExists(const std::string& nick);
+		
+		// Signals
+		static void	signalHandler(int signum);
 };
 
 #endif

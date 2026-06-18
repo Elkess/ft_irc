@@ -2,6 +2,7 @@
 #define CLIENT_HPP
 
 # include <string>
+# include <cctype>
 # include <sys/socket.h>
 
 class Client
@@ -35,10 +36,6 @@ class Client
 		const std::string&	getBuffer() const;
 		std::string&		getBuffer();
 
-		bool	isAuthenticated() const;
-		bool	isRegistered() const;
-		bool	getOperatorStatus() const;
-
 		// Setters
 		void	setNickname(const std::string& nick);
 		void	setUsername(const std::string& user);
@@ -51,8 +48,12 @@ class Client
 		void	appendBuffer(const std::string& data);
 		void	clearBuffer();
 
-		// Helper
+		// Helpers
 		bool	canRegister() const;
+		bool	isRegistered() const;
+		bool	isAuthenticated() const;
+		bool	getOperatorStatus() const;
+		bool 	isValidNickname(const std::string& nick) const;
 };
 
 

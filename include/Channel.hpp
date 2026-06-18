@@ -21,10 +21,11 @@ class	Channel
 		std::map<std::string, Client*>	operators; // Users with special permissions inside the channel.
 		std::set<int>					invited; // users that can be members in InviteOnly channel.
 		time_t							creationTime; // channel creation time
-    public:
+
+  public:
 		Channel(){};
 		~Channel(){};
-		// Amino's mess
+		// Amine's mess
 		Channel(const std::string& _name) : name(_name)
 			{
 				inviteOnly = false;
