@@ -54,7 +54,6 @@ class Client
 		bool	isAuthenticated() const;
 		bool	getOperatorStatus() const;
 		bool 	isValidNickname(const std::string& nick) const;
-
 };
 
 

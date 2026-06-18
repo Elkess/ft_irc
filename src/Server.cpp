@@ -1,5 +1,12 @@
 #include "../include/Server.hpp"
 
+Channel* Server::addChannel(const std::string& name)
+{
+    Channel *channel = new Channel(name);
+    channels[name] = channel;
+    return channel;
+}
+
 bool Server::signalReceived = false;
 
 Server::Server() : socketFd(-1)
@@ -270,6 +277,11 @@ const std::string& Server::getPassword() const
 std::map<int, Client*>& Server::getClients()
 {
 	return (clients);
+}
+
+std::map<std::string, Channel*>& Server::getChannels() // DON'T PUSH
+{
+	return (this->channels);
 }
 
 void Server::sendToClient(Client* client, const std::string& msg)

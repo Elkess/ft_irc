@@ -2,6 +2,7 @@
 # define COMMANDS_HPP
 
 # include "Client.hpp"
+# include "Channel.hpp"
 # include "Utils.hpp"
 
 class Server;
@@ -12,5 +13,12 @@ void    nickCommand(Server& server, Client* client, const Message& msg);
 void    userCommand(Server& server, Client* client, const Message& msg);
 void	pingCommand(Server& server, Client* client, const Message& msg);
 void    capCommand(Server& server, Client* client, const Message& msg);  
+
+// Mode funcs
+void	modeCommand(Server &server, Client& client, const Message& msg);
+void	topicCommand(Server &server, Client &client, const Message &message);
+
+
+bool	needsParam(char mode, char sign);
 
 #endif
