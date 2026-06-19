@@ -120,3 +120,26 @@ bool Client::canRegister() const
 		!nickname.empty() &&
 		!username.empty());
 }
+
+bool Client::isValidNickname(const std::string& nick) const
+{
+	if (nick.empty() || nick.length() > 9)
+		return (false);
+
+	std::string special = "[]\\`^{}_";
+
+	if (!std::isalpha(static_cast<unsigned char>(nick[0]))
+		&& special.find(nick[0]) == std::string::npos)
+		return (false);
+
+	for (size_t i = 1; i < nick.length(); i++)
+	{
+		char c = nick[i];
+
+		if (!std::isalnum(static_cast<unsigned char>(c)) && c != '-'
+			&& special.find(c) == std::string::npos)
+			return (false);
+	}
+
+	return (true);
+}
