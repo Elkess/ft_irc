@@ -64,7 +64,7 @@ void	Server::handleChannelPrivmsg(Client &sender, const std::string &target, con
 	}
 
 	Channel	*channel = it->second;
-	if (channel->isMember(sender.getNickname()))
+	if (!channel->isMember(sender.getNickname()))
 	{
 		this->sendToClient(&sender, "404 " + target + " :Cannot send to channel");
 		return ;
