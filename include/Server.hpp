@@ -59,11 +59,11 @@ class Server
     Bot&	getBot();
 
 		// Amino's mess
-    std::map<std::string, Channel*>& getChannels(); // DON'T PUSH
+    	std::map<std::string, Channel*>& getChannels();
 
 		// Amino's mess
-		Channel*	getChannel(const std::string &name); // DON'T PUSH
-		Channel*	addChannel(const std::string &name); // DON'T PUSH
+		Channel*	getChannel(const std::string &name);
+		Channel*	addChannel(const std::string &name);
 		void		handlePrivmsg(Client &client, const Message &msg);
 		void		handleChannelPrivmsg(Client &client, const std::string& ltarget, const std::string& message);
 		void		handleUserPrivmsg(Client &client, const std::string& ltarget, const std::string& message);

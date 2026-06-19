@@ -64,7 +64,7 @@ void	Server::handleChannelPrivmsg(Client &sender, const std::string &target, con
 	}
 
 	Channel	*channel = it->second;
-	if (channel->isMember(sender.getNickname()))
+	if (!channel->isMember(sender.getNickname()))
 	{
 		this->sendToClient(&sender, "404 " + target + " :Cannot send to channel");
 		return ;
@@ -79,7 +79,7 @@ void	Server::handleChannelPrivmsg(Client &sender, const std::string &target, con
 
 void	Server::handleUserPrivmsg(Client &sender, const std::string& target, const std::string& message) {
 
-	// Check if the target is the bot
+  // Check if the target is the bot
 	if (toLowerCase(target) == toLowerCase(bot.getName()))
 	{
 		std::string reply = bot.generateReply(message);
