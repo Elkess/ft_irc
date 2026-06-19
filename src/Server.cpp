@@ -82,7 +82,7 @@ void Server::bindSocket()
 
 void Server::listenSocket()
 {
-	if (listen(socketFd, 128) < 0)
+	if (listen(socketFd, SOMAXCONN) < 0)
 	{
 		close(socketFd);
 		throw std::runtime_error("Error: listen() failed");
