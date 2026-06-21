@@ -72,9 +72,6 @@ void	Server::broadcastToChannel(Channel& channel, const std::string& message)
 	for (; it != members.end(); ++it)
 	{
 		Client*	client = it->second;
-		if (!client)
-			continue;
-
 		sendToClient(client, message);
 	}
 }
