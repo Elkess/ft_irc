@@ -89,7 +89,7 @@ void	Server::handleUserPrivmsg(Client &sender, const std::string& target, const 
 		return ;
 	}
 
-	Client	*target_client = findClientByNick(target);
+	Client	*target_client = findClientByNick(this.clients, target);
 
 	if (!target_client)
 	{

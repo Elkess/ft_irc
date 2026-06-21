@@ -5,7 +5,7 @@
 
 void	Channel::broadcast(Server &server, const std::string& message, Client &client)
 {
-	std::map<std::string, Client*>::iterator it = this->members.begin();
+	std::map<int, Client*>::iterator it = this->members.begin();
 	for (; it != this->members.end(); it++)
 	{
 		const int	fd = it->second->getFd();
@@ -24,7 +24,7 @@ const std::string	Channel::getTopic(){
 	return (this->topic);
 }
 
-const std::map<std::string, Client*>&	Channel::getMembers() const
+const std::map<int, Client*>&	Channel::getMembers() const
 {
 	return members;
 }
@@ -43,9 +43,9 @@ bool	Channel::isTopicProtected() {
 }
 
 
-bool Channel::isOperator(const std::string& nickname) {
-	std::map<std::string, Client*>::iterator it = operators.find(nickname);
-	
+bool	Channel::isOperator(const std::string& nickname) {
+	std::map<int, Client*>::iterator it = operators.find(nickname);
+
 	if (it != operators.end())
 		return true;
 	return false;

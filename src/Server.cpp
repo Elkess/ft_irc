@@ -322,21 +322,9 @@ void Server::sendToClient(Client* client, const std::string& msg)
 	}
 }
 
-Client* Server::findClientByNick(const std::string& nick)
-{
-	for (std::map<int, Client*>::iterator it = clients.begin();
-		it != clients.end(); ++it)
-	{
-		if (it->second
-			&& it->second->getNickname() == nick)
-			return (it->second);
-	}
-	return (NULL);
-}
-
 bool Server::nicknameExists(const std::string& nick)
 {
-	return (findClientByNick(nick) != NULL);
+	return (findClientByNick(this.clients, nick) != NULL);
 }
 
 Bot& Server::getBot()
