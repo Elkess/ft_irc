@@ -338,8 +338,3 @@ bool Server::nicknameExists(const std::string& nick)
 {
 	return (findClientByNick(nick) != NULL);
 }
-
-Bot& Server::getBot()
-{
-	return (bot);
-}
