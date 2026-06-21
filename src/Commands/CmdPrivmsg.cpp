@@ -44,12 +44,12 @@ void	Server::handlePrivmsg(Client &client, const Message &msg)
 		if (target.empty())
 			continue ;
 
-		const std::string	lower_target = toLowerCase(target);
+		// const std::string	lower_target = toLowerCase(target);
 
-		if (lower_target[0] == '#' || lower_target[0] == '&')
-			handleChannelPrivmsg(client, lower_target, message);
+		if (target[0] == '#' || target[0] == '&')
+			handleChannelPrivmsg(client, target, message);
 		else
-			handleUserPrivmsg(client, lower_target, message);
+			handleUserPrivmsg(client, target, message);
 	}
 }
 
@@ -74,7 +74,7 @@ void	Server::handleChannelPrivmsg(Client &sender, const std::string &target, con
 								+ "@" + sender.getHostname() + " PRIVMSG " + target + ":"
 								+ message + "\r\n";
 
-	channel->broadcast(*this, message, sender);
+	channel->broadcast(*this, privmsg, sender);
 }
 
 void	Server::handleUserPrivmsg(Client &sender, const std::string& target, const std::string& message) {
@@ -93,13 +93,14 @@ void	Server::handleUserPrivmsg(Client &sender, const std::string& target, const 
 
 	if (!target_client)
 	{
-		this->sendToClient(&sender, "401 " + target + " :No such nick/channel");
+		this->sendToClient(&sender, "401 " + target + " :No such nick");
 		return ;
 	}
 
-	std::string	formattedMsg = ":" + sender.getNickname() + "!" + sender.getUsername() 
+	std::string	privmsg = ":" + sender.getNickname() + "!" + sender.getUsername() 
 								+ "@" + sender.getHostname() + " PRIVMSG " + target_client->getNickname() 
 								+ " :" + message + "\r\n";
 
-	this->sendToClient(target_client, message);
+			
+	this->sendToClient(target_client, privmsg);
 }
