@@ -20,8 +20,6 @@ class Client
 			Auth : security gate
 			Registration : dentity completion step
 		*/
-		bool		isOperator;// if true client will have special privileges.
-
 	public:
 		Client();
 		Client(int _fd);
@@ -43,7 +41,6 @@ class Client
 		void	setRealname(const std::string& real);
 		void	setAuthenticated(bool value);
 		void	setRegistered(bool value);
-		void	setOperatorStatus(bool value);
 
 		void	appendBuffer(const std::string& data);
 		void	clearBuffer();

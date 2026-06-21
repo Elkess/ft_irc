@@ -99,10 +99,6 @@ void Client::setRegistered(bool value)
 	registered = value;
 }
 
-void Client::setOperatorStatus(bool value)
-{
-	isOperator = value;
-}
 
 void Client::appendBuffer(const std::string& data)
 {

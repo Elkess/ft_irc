@@ -1,6 +1,6 @@
 #include "../../include/Commands.hpp"
 #include "../../include/Channel.hpp"
-#include "../include/Server.hpp"
+#include "../../include/Server.hpp"
 
 void    applyMode(Server &server, Client &client, Channel& channel, char sign, char mode, const std::string& param);
 
@@ -19,14 +19,6 @@ Channel* Server::getChannel(const std::string &name) {
 }
 
 void    modeCommand(Server &server, Client& client, const Message& msg) {
-
-	/* TEST */
-	if (!server.getChannel("tt"))
-	{
-		server.addChannel("tt");
-	}
-
-	/* TEST */
 	if ( !msg.args.size() )
 	{
 		server.sendToClient(&client, ":ircserv 461 " + client.getNickname() + " MODE :Not enough parameters\r\n");
