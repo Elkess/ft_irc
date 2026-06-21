@@ -110,7 +110,7 @@ void	Channel::broadcast(Server &server, const std::string& message, Client &clie
 		if ( fd == client.getFd() )
 			continue ;
 
-		server.sendToClient(&client, message);
+		server.sendToClient(it->second, message);
 	}
 }
 
