@@ -5,6 +5,7 @@
 # include <vector>
 # include <sstream>
 # include "Client.hpp"
+#include <string>
 
 struct Message
 {
@@ -14,5 +15,6 @@ struct Message
 };
 
 Message parseMessage(const std::string& line);
+Client*	findClientByNick(std::map<int, Client*> clients, const std::string& nick);
 
 #endif

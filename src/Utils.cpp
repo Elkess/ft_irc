@@ -1,5 +1,17 @@
 #include "../include/Utils.hpp"
 
+Client*	findClientByNick(std::map<int, Client*> clients, const std::string& nick);
+{
+	for (std::map<int, Client*>::iterator it = clients.begin();
+		it != clients.end(); ++it)
+	{
+		if (it->second
+			&& it->second->getNickname() == nick)
+			return (it->second);
+	}
+	return (NULL);
+}
+
 Message parseMessage(const std::string& line)
 {
     Message msg;

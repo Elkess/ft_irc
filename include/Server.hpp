@@ -70,7 +70,7 @@ class Server
 		void		broadcastToChannel(Channel& channel, const std::string& message);
 
 		// Helpers
-		Client*	findClientByNick(const std::string& nick);
+		
 		bool	nicknameExists(const std::string& nick);
 		
 		// Signals
