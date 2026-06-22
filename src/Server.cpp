@@ -324,7 +324,7 @@ void Server::sendToClient(Client* client, const std::string& msg)
 
 bool Server::nicknameExists(const std::string& nick)
 {
-	return (findClientByNick(this.clients, nick) != NULL);
+	return (findClientByNick(this->clients, nick) != NULL);
 }
 
 Bot& Server::getBot()

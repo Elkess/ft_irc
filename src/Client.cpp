@@ -5,7 +5,7 @@ Client::Client()
 	  nickname(""), username(""),
 	  hostname(""), realname(""),
 	  buffer(""), authenticated(false),
-	  registered(false), isOperator(false)
+	  registered(false)
 {}
 
 Client::Client(int _fd)
@@ -13,7 +13,7 @@ Client::Client(int _fd)
 	  nickname(""), username(""),
 	  hostname(""), realname(""),
 	  buffer(""), authenticated(false),
-	  registered(false), isOperator(false)
+	  registered(false)
 {}
 
 Client::~Client()
@@ -64,11 +64,6 @@ bool Client::isRegistered() const
 	return (registered);
 }
 
-bool Client::getOperatorStatus() const
-{
-	return (isOperator);
-}
-
 void Client::setNickname(const std::string& nick)
 {
 	nickname = nick;
@@ -99,10 +94,6 @@ void Client::setRegistered(bool value)
 	registered = value;
 }
 
-void Client::setOperatorStatus(bool value)
-{
-	isOperator = value;
-}
 
 void Client::appendBuffer(const std::string& data)
 {

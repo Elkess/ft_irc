@@ -1,6 +1,6 @@
 #include "../include/Utils.hpp"
 
-Client*	findClientByNick(std::map<int, Client*> clients, const std::string& nick);
+Client*	findClientByNick(std::map<int, Client*> clients, const std::string& nick)
 {
 	for (std::map<int, Client*>::iterator it = clients.begin();
 		it != clients.end(); ++it)

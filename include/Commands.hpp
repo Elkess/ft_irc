@@ -18,6 +18,9 @@ void    capCommand(Server& server, Client* client, const Message& msg);
 void	modeCommand(Server &server, Client& client, const Message& msg);
 void	topicCommand(Server &server, Client &client, const Message &message);
 
+// Channel Commands:
+
+
 
 bool	needsParam(char mode, char sign);
 

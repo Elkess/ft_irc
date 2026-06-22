@@ -3,72 +3,18 @@
 # include <iostream>
 #include <sstream>
 
-void	Channel::broadcast(Server &server, const std::string& message, Client &client)
-{
-	std::map<int, Client*>::iterator it = this->members.begin();
-	for (; it != this->members.end(); it++)
-	{
-		const int	fd = it->second->getFd();
-		if ( fd == client.getFd() )
-			continue ;
-
-		server.sendToClient(&client, message);
-	}
-}
-
-void	Channel::setTopic(const std::string &topic) {
-	this->topic = topic;
-}
-
-const std::string	Channel::getTopic(){
-	return (this->topic);
-}
-
-const std::map<int, Client*>&	Channel::getMembers() const
-{
+const std::map<int, Client*>&	Channel::getMembers() const {
 	return members;
 }
 
-size_t	Channel::getUserLimit() 
-{
-	return (this->userLimit);
-}
-
-const std::string	Channel::getName() {
-	return (this->name);
-}
-
-bool	Channel::isTopicProtected() {
-	return (this->topicProtected);
-}
-
-
-bool	Channel::isOperator(const std::string& nickname) {
-	std::map<int, Client*>::iterator it = operators.find(nickname);
-
-	if (it != operators.end())
-		return true;
-	return false;
-}
-
-const std::string Channel::getModes()
-{
-	std::string	modes = "+";
-
-	if (this->inviteOnly)
-		modes += 'i';
-	if (this->topicProtected)
-		modes += 't';
-	if (!this->key.empty())
-		modes += 'k';
-	if (this->userLimit > 0)
-		modes += "l";
-	return modes;
-}
-
-const std::string	Channel::getInfos(const std::string &nick)
-{
+const std::string	Channel::getInfos(int fd) const {
 	std::ostringstream	oss;
+	std::string         nick = "";
+
+    std::map<int, Client*>::const_iterator it = members.find(fd);
+    if (it != members.end() && it->second) {
+        nick = it->second->getNickname();
+    }
 
 	oss << ":ircserv 324 "
 		<< nick << " "
@@ -83,12 +29,30 @@ const std::string	Channel::getInfos(const std::string &nick)
 	return (oss.str());
 }
 
-void	Channel::setinviteOnly(const bool enable) {
-	this->inviteOnly = enable;
+const std::string Channel::getModes() const {
+	std::string	modes = "+";
+
+	if (this->inviteOnly)
+		modes += 'i';
+	if (this->topicProtected)
+		modes += 't';
+	if (!this->key.empty())
+		modes += 'k';
+	if (this->userLimit > 0)
+		modes += "l";
+	return modes;
 }
 
-void	Channel::setTopicProtected(const bool enable) {
-	this->topicProtected = enable;
+void	Channel::setTopic(const std::string &topic) {
+	this->topic = topic;
+}
+
+const std::string	Channel::getTopic() const {
+	return (this->topic);
+}
+
+bool	Channel::isTopicProtected() const {
+	return (this->topicProtected);
 }
 
 void	Channel::setKey(const std::string &key, const bool enable) {
@@ -98,19 +62,63 @@ void	Channel::setKey(const std::string &key, const bool enable) {
 		this->key.clear();
 }
 
-bool Channel::isMember(const std::string& nick) const
-{
-	return (members.find(nick) != members.end());
+void	Channel::addOperator(int fd) {
+	this->operators[fd] = this->members[fd];
+}
+void	Channel::deleteOperator(int fd) {
+	this->operators.erase(fd);
 }
 
-void	Channel::addOperator(Client &client, const std::string &nick, bool enable) {
-	if (enable)
-		this->operators[nick] = this->members[nick];
-	else
-		this->operators.erase(nick);
-		client.setOperatorStatus(enable);
-}
-
-void	Channel::setLimit(const size_t &limit) {
+void	Channel::setLimit(size_t limit) {
 	this->userLimit = limit;
+}
+
+size_t	Channel::getUserLimit() const {
+	return (this->userLimit);
+}
+
+const std::string	Channel::getName() const {
+	return (this->name);
+}
+
+bool Channel::isMember(int fd) const {
+	return (members.find(fd) != members.end());
+}
+
+bool Channel::isOperator(int fd) const {
+	std::map<int, Client*>::const_iterator it = operators.find(fd);
+
+	if (it != operators.end())
+		return true;
+	return false;
+}
+
+void	Channel::broadcast(Server &server, const std::string& message, Client &client)
+{
+	std::map<int, Client*>::iterator it = this->members.begin();
+	for (; it != this->members.end(); it++)
+	{
+		const int	fd = it->second->getFd();
+		if ( fd == client.getFd() )
+			continue ;
+
+		server.sendToClient(it->second, message);
+	}
+}
+
+void	Channel::setTopicProtected(bool enable)
+{
+	this->topicProtected = enable;
+}
+
+void	Channel::setinviteOnly(bool enable){
+	this->inviteOnly = enable;
+}
+
+// Abdo's mess
+
+void	Channel::addMember(Client * client) {
+	if (!client)
+		return;
+	this->members[client->getFd()] = client;
 }
