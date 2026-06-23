@@ -6,6 +6,7 @@
 # include <sstream>
 # include "Client.hpp"
 #include <string>
+#include <vector>
 #include <map>
 
 struct Message
@@ -15,7 +16,8 @@ struct Message
 	std::string					trailing;
 };
 
-Message parseMessage(const std::string& line);
-Client*	findClientByNick(std::map<int, Client*> clients, const std::string& nick);
+Message						parseMessage(const std::string& line);
+Client*						findClientByNick(std::map<int, Client*> clients, const std::string& nick);
+std::vector<std::string>	splitString(const std::string& str, char delimiter);
 
 #endif
