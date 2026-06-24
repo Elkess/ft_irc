@@ -46,6 +46,12 @@ void joinCommand(Server & server, Client * client, const Message& msg)
 			targetChannel->addOperator(client->getFd());
 		} else {
 			targetChannel = it->second;
+			if (!targetChannel->getKey().empty()) {
+				if (providedKey != targetChannel->getKey()) {
+					server.sendToClient(client, "475 " + client->getNickname() + " " + channelName + " :Cannot join channel (+k)\r\n");
+					continue;
+				}
+			}
 			targetChannel->addMember(client);
 		}
 

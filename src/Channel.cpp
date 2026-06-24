@@ -117,6 +117,10 @@ void	Channel::setinviteOnly(bool enable){
 
 // Abdo's mess
 
+const std::string &	Channel::getKey() const {
+	return this->key;
+}
+
 void	Channel::addMember(Client * client) {
 	if (!client)
 		return;
