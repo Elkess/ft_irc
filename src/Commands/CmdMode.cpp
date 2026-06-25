@@ -1,6 +1,6 @@
 #include "../../include/Commands.hpp"
 #include "../../include/Channel.hpp"
-#include "../include/Server.hpp"
+#include "../../include/Server.hpp"
 
 void    applyMode(Server &server, Client &client, Channel& channel, char sign, char mode, const std::string& param);
 
@@ -10,7 +10,7 @@ void    modeK(Server &server, Client &client, Channel& channel, const bool enabl
 void    modeO(Server &server, Client &client, Channel& channel, bool enable, const std::string& nick);
 void    modeL(Server &server, Client &client, Channel& channel, const bool enable, const std::string& limit);
 
-Channel* Server::getChannel(const std::string &name) {
+Channel*	Server::getChannel(const std::string &name) {
 	std::map<std::string, Channel*>::iterator it = channels.find(name);
 
 	if ( it != channels.end() )
@@ -19,14 +19,6 @@ Channel* Server::getChannel(const std::string &name) {
 }
 
 void    modeCommand(Server &server, Client& client, const Message& msg) {
-
-	/* TEST */
-	if (!server.getChannel("tt"))
-	{
-		server.addChannel("tt");
-	}
-
-	/* TEST */
 	if ( !msg.args.size() )
 	{
 		server.sendToClient(&client, ":ircserv 461 " + client.getNickname() + " MODE :Not enough parameters\r\n");
@@ -51,12 +43,12 @@ void    modeCommand(Server &server, Client& client, const Message& msg) {
 
 	if (msg.args.size() == 1)
 	{
-		const std::string   modes = channel->getInfos(client.getNickname());
+		const std::string   modes = channel->getInfos(client.getFd());
 		std::cout << modes;
 		return ;
 	}
 
-	if (!channel->isOperator(client.getNickname()))
+	if (!channel->isOperator(client.getFd()))
 	{
 		// Real IRC: 482 <client> <channel> :You're not channel operator
 		server.sendToClient(&client, ":ircserv 482 " + client.getNickname() + " #" + channel_name + " :You're not channel operator\r\n");
@@ -135,14 +127,24 @@ void    modeK(Server &server, Client &client, Channel& channel, bool enable, con
 	channel.setKey(key, enable);
 }
 
-void    modeO(Server &server, Client &client, Channel& channel, bool enable, const std::string& nick) {
-	if (!channel.isMember(nick))
+void	modeO(Server &server, Client &client, Channel& channel, bool enable, const std::string& nick) {
+	Client*	target_client = findClientByNick(server.getClients(), nick); 
+	if (!target_client)
+	{
+		server.sendToClient(&client, ":ircserv 401 " + client.getNickname() + " " + nick + " :No such nick/channel\r\n");
+		return ;
+	}
+	int	fd_target = target_client->getFd();
+	if (!channel.isMember(fd_target))
 	{
 		server.sendToClient(&client, ":ircserv 441 " + client.getNickname() + " " + nick + " #" + channel.getName() + " :They aren't on that channel\r\n");
 		return;
 	}
 
-	channel.addOperator(client, nick, enable);
+	if (enable)
+		channel.addOperator(fd_target);
+	else
+		channel.deleteOperator(fd_target);
 }
 
 void    modeL(Server &server, Client &client, Channel& channel, bool enable, const std::string& limit) {
