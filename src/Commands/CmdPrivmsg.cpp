@@ -84,17 +84,6 @@ void	Server::handleChannelPrivmsg(Client &sender, const std::string &target, con
 }
 
 void	Server::handleUserPrivmsg(Client &sender, const std::string& target, const std::string& message) {
-
-  // Check if the target is the bot
-	if (toLowerCase(target) == toLowerCase(bot.getName()))
-	{
-		std::string reply = bot.generateReply(message);
-		std::string botMsg = ":" + bot.getName() + "!bot@ircserv PRIVMSG "
-			+ sender.getNickname() + " :" + reply + "\r\n";
-		sendToClient(&sender, botMsg);
-		return ;
-	}
-
 	Client	*target_client = findClientByNick(this->clients, target);
 
 	if (!target_client)
@@ -106,7 +95,6 @@ void	Server::handleUserPrivmsg(Client &sender, const std::string& target, const 
 	std::string	privmsg = ":" + sender.getNickname() + "!" + sender.getUsername() 
 								+ "@" + sender.getHostname() + " PRIVMSG " + target_client->getNickname() 
 								+ " :" + message + "\r\n";
-
-			
+  
 	this->sendToClient(target_client, privmsg);
 }

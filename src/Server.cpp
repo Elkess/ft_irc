@@ -82,7 +82,7 @@ void Server::bindSocket()
 
 void Server::listenSocket()
 {
-	if (listen(socketFd, 128) < 0)
+	if (listen(socketFd, SOMAXCONN) < 0)
 	{
 		close(socketFd);
 		throw std::runtime_error("Error: listen() failed");
@@ -325,9 +325,4 @@ void Server::sendToClient(Client* client, const std::string& msg)
 bool Server::nicknameExists(const std::string& nick)
 {
 	return (findClientByNick(this->clients, nick) != NULL);
-}
-
-Bot& Server::getBot()
-{
-	return (bot);
 }
