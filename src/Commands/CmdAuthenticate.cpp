@@ -176,8 +176,8 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 	}
 
 	// Aessaber's section
-	// if (cmd == "JOIN")
-	// 	 joinCommand(/*parameters*/);
+	else if (cmd == "JOIN")
+		 joinCommand(server, client, msg);
 	// else if (cmd == "INVITE")
 	// 	 inviteCommand(/*parameters*/);
 	// else if (cmd == "KICK")

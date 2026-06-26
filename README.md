@@ -14,15 +14,27 @@ ft_irc/
 │   ├── Server.hpp          # Master socket, poll array configuration, and loop routing
 │   └── Utils.hpp           # Helpers for parsing strings and manipulating tokens
 └── src/                    # Source code implementations
-    ├── Channel.cpp         # Channel membership and operator rule logic
-    ├── Client.cpp          # Client networking context and session properties
-    ├── Main.cpp            # Entry point, arguments parsing, and signal management
-    ├── Server.cpp          # Core socket configuration and non-blocking event-loop
-    ├── Utils.cpp           # Tokenizing, sub-string matching, and text validation
-    └── Commands/           # Modularized command processing engine
-        ├── CmdAuthenticate.cpp # PASS, NICK, USER processing
-        ├── CmdChannel.cpp      # JOIN, KICK, INVITE, TOPIC, MODE execution
-        └── CmdMessage.cpp       # PRIVMSG routing logic
+│   ├── Channel.cpp         # Channel membership and operator rule logic
+│   ├── Client.cpp          # Client networking context and session properties
+│   ├── Main.cpp            # Entry point, arguments parsing, and signal management
+│   ├── Server.cpp          # Core socket configuration and non-blocking event-loop
+│   ├── Utils.cpp           # Tokenizing, sub-string matching, and text validation
+│   └── Commands/           # Modularized command processing engine
+│       ├── CmdAuthenticate.cpp # PASS, NICK, USER processing
+│       ├── CmdChannel.cpp      # JOIN, KICK, INVITE, TOPIC, MODE execution
+│       └── CmdMessage.cpp       # PRIVMSG routing logic
+└── bot/
+    ├── Makefile
+    ├── include/
+    │   ├── Bot.hpp
+    │   ├── IRCMessage.hpp
+    │   └── BotUtils.hpp
+    │
+    └── src/
+        ├── Main.cpp
+        ├── Bot.cpp
+        ├── IRCMessage.cpp
+        └── BotUtils.cpp
 ```
 
 ## Branch 1: Core Infrastructure(noaziki)

@@ -1,14 +1,144 @@
 #include "../include/Bot.hpp"
 
-Bot::Bot() : name ("Ayzon")
+Bot::Bot(const std::string& ip, int port,
+	const std::string& password)
+	: _socketFd(-1), _serverIp(ip),
+	_port(port), _password(password),
+	_nickname("Ayzon"), _username("bot")
 {}
 
 Bot::~Bot()
-{}
-
-std::string Bot::getName() const
 {
-	return (name);
+	if (_socketFd >= 0)
+		close(_socketFd);
+}
+
+void Bot::connectToServer()
+{
+	_socketFd = socket(AF_INET, SOCK_STREAM, 0);
+
+	if (_socketFd < 0)
+		throw std::runtime_error("socket failed");
+
+	sockaddr_in addr;
+
+	memset(&addr, 0, sizeof(addr));
+
+	addr.sin_family = AF_INET;
+	addr.sin_port = htons(_port);
+	addr.sin_addr.s_addr = inet_addr(_serverIp.c_str());
+
+	if (connect(
+		_socketFd,
+		(sockaddr*)&addr,
+		sizeof(addr)
+	) < 0)
+	{
+		throw std::runtime_error("connect failed");
+	}
+}
+
+void Bot::authenticate()
+{
+	sendRaw(
+		"PASS " + _password + "\r\n"
+	);
+
+	sendRaw(
+		"NICK " + _nickname + "\r\n"
+	);
+
+	sendRaw(
+		"USER "
+		+ _username +
+		" localhost localhost :IRC Bot\r\n"
+	);
+}
+
+void Bot::sendRaw(const std::string& msg)
+{
+	send(_socketFd, msg.c_str(),
+		msg.size(), 0);
+}
+
+void Bot::run()
+{
+	char buffer[1024];
+
+	while (true)
+	{
+		ssize_t bytes = recv(
+			_socketFd,
+			buffer,
+			sizeof(buffer) - 1,
+			0
+		);
+
+		if (bytes <= 0)
+			break;
+
+		buffer[bytes] = '\0';
+
+		_buffer += buffer;
+
+		size_t pos;
+
+		while ((pos = _buffer.find("\r\n"))
+				!= std::string::npos)
+		{
+			std::string line =
+				_buffer.substr(0, pos);
+
+			handleLine(line);
+
+			_buffer.erase(0, pos + 2);
+		}
+	}
+}
+
+void Bot::handleLine(const std::string& line)
+{
+	IRCMessage msg = parseIRCMessage(line);
+	handleMessage(msg);	
+}
+
+void Bot::handleMessage(
+	const IRCMessage& msg
+)
+{
+	if (msg.command == "PING")
+		handlePing(msg);
+
+	else if (msg.command == "PRIVMSG")
+		handlePrivmsg(msg);
+
+	else if (msg.command == "001")
+	{
+		sendRaw(
+			"JOIN #general\r\n"
+		);
+	}
+}
+
+void Bot::handlePing(const IRCMessage& msg)
+{
+	sendRaw("PONG :" + msg.trailing + "\r\n");
+}
+
+void Bot::handlePrivmsg(const IRCMessage& msg)
+{
+	if (msg.args.empty())
+		return ;
+
+	std::string target = msg.args[0];
+
+	std::string reply = generateReply(msg.trailing);
+
+	if (reply.empty())
+		return ;
+
+	sendRaw("PRIVMSG " + target + " :"
+		+ reply + "\r\n");
 }
 
 std::string Bot::generateReply(const std::string& msg)
@@ -141,4 +271,3 @@ std::string Bot::getDefinition() const
 	int size = sizeof(answers) / sizeof(answers[0]);
 	return (answers[std::rand() % size]);
 }
-
