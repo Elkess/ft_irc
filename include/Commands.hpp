@@ -19,7 +19,7 @@ void	modeCommand(Server &server, Client& client, const Message& msg);
 void	topicCommand(Server &server, Client &client, const Message &message);
 
 // Channel Commands:
-
+void	joinCommand(Server & server, Client * client, const Message& msg);
 
 
 bool	needsParam(char mode, char sign);

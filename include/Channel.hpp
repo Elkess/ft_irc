@@ -52,7 +52,8 @@ class	Channel
 		void				broadcast(Server &server, const std::string& message, Client &client);
 
 		// Abdo's mess
-		void	 addMember(Client* client);
+		const std::string&	getKey() const;
+		void				addMember(Client* client);
 };
 
 #endif
