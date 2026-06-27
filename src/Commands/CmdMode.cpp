@@ -33,11 +33,10 @@ void	modeCommand(Server &server, Client& client, const Message& msg) {
 		return ;
 	}
 
-	channel_name = channel_name.substr(1);
 	Channel* channel = server.getChannel(channel_name);
 	if (!channel)
 	{
-		server.sendToClient(&client, ":ircserv 403 " + client.getNickname() + " #" + channel_name + " :No such channel\r\n");
+		server.sendToClient(&client, ":ircserv 403 " + client.getNickname() + " " + channel_name + " :No such channel\r\n");
 		return ;
 	}
 
@@ -50,7 +49,7 @@ void	modeCommand(Server &server, Client& client, const Message& msg) {
 
 	if (!channel->isOperator(client.getFd()))
 	{
-		server.sendToClient(&client, ":ircserv 482 " + client.getNickname() + " #" + channel_name + " :You're not channel operator\r\n");
+		server.sendToClient(&client, ":ircserv 482 " + client.getNickname() + " " + channel_name + " :You're not channel operator\r\n");
 		return ;
 	}
 
@@ -137,7 +136,7 @@ void	modeO(Server &server, Client &client, Channel& channel, bool enable, const 
 	int	fd_target = target_client->getFd();
 	if (!channel.isMember(fd_target))
 	{
-		server.sendToClient(&client, ":ircserv 441 " + client.getNickname() + " " + nick + " #" + channel.getName() + " :They aren't on that channel\r\n");
+		server.sendToClient(&client, ":ircserv 441 " + client.getNickname() + " " + nick + " " + channel.getName() + " :They aren't on that channel\r\n");
 		return;
 	}
 

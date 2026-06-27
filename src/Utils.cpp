@@ -42,8 +42,12 @@ Message parseMessage(const std::string& line)
 			msg.args.push_back(token);
 	}
 
+	msg.hasTrailing = false;
 	if (pos != std::string::npos)
+	{
 		msg.trailing = line.substr(pos + 1);
+		msg.hasTrailing = true;
+	}
 
 	return (msg);
 }

@@ -14,6 +14,7 @@ struct Message
 	std::string					command;
 	std::vector<std::string>	args;
 	std::string					trailing;
+	bool						hasTrailing;
 };
 
 Message						parseMessage(const std::string& line);

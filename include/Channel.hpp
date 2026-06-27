@@ -21,18 +21,20 @@ class	Channel
 		std::map<int, Client*>	operators; // Users with special permissions inside the channel.
 		std::set<int>			invited; // users that can be members in InviteOnly channel.
 		time_t					creationTime; // channel creation time
+		std::string				topicSetter; // nick!user@host of who set the topic
+		time_t					topicTime; // when the topic was set
 
   public:
 		Channel(){};
 		~Channel(){};
 		// Amine's mess
 		Channel(const std::string& _name) : name(_name)
-			{
-				inviteOnly = false;
-				topicProtected = true;
-				userLimit = 0;
-				creationTime = time(NULL);
-			}
+		{
+			inviteOnly = false;
+			topicProtected = true;
+			userLimit = 0;
+			creationTime = time(NULL);
+		}
 		const std::map<int, Client*>& getMembers() const;
 		const std::string	getInfos(int fd) const;
 		const std::string	getModes() const;
@@ -50,6 +52,10 @@ class	Channel
 		bool				isMember(int fd) const;
 		bool				isOperator(int fd) const;
 		void				broadcast(Server &server, const std::string& message, Client &client);
+		void				setTopicSetter(const std::string &setter);
+		void				setTopicTime(time_t t);
+		const std::string&	getTopicSetter() const;
+		std::string			getTopicTime() const;
 
 		// Abdo's mess
 		const std::string&	getKey() const;

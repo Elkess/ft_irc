@@ -45,6 +45,11 @@ const std::string Channel::getModes() const {
 
 void	Channel::setTopic(const std::string &topic) {
 	this->topic = topic;
+	if (topic.empty())
+	{
+		this->topicSetter.clear();
+		this->topicTime = 0;
+	}
 }
 
 const std::string	Channel::getTopic() const {
@@ -89,8 +94,7 @@ bool Channel::isOperator(int fd) const {
 	return (this->operators.find(fd) != this->operators.end());
 }
 
-void	Channel::broadcast(Server &server, const std::string& message, Client &client)
-{
+void	Channel::broadcast(Server &server, const std::string& message, Client &client) {
 	std::map<int, Client*>::iterator it = this->members.begin();
 	for (; it != this->members.end(); it++)
 	{
@@ -102,14 +106,30 @@ void	Channel::broadcast(Server &server, const std::string& message, Client &clie
 	}
 }
 
-void	Channel::setTopicProtected(bool enable)
-{
+void	Channel::setTopicProtected(bool enable) {
 	this->topicProtected = enable;
 }
 
-void	Channel::setinviteOnly(bool enable){
+void	Channel::setinviteOnly(bool enable) {
 	this->inviteOnly = enable;
 }
+
+void	Channel::setTopicSetter(const std::string &setter) {
+	this->topicSetter = setter;
+}
+
+void	Channel::setTopicTime(time_t t) {
+	this->topicTime = t;
+}
+
+const std::string&	Channel::getTopicSetter() const {
+	return (this->topicSetter);
+}
+
+std::string	Channel::getTopicTime() const {
+	return (std::to_string(this->topicTime));
+}
+
 
 // Abdo's mess
 
