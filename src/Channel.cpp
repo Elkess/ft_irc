@@ -3,13 +3,13 @@
 # include <iostream>
 #include <sstream>
 
-const std::map<int, Client*>&	Channel::getMembers() const {
+const std::map<int, Client*>& Channel::getMembers() const {
 	return members;
 }
 
 const std::string	Channel::getInfos(int fd) const {
 	std::ostringstream	oss;
-	std::string         nick = "";
+	std::string			nick;
 
     std::map<int, Client*>::const_iterator it = members.find(fd);
     if (it != members.end() && it->second) {
@@ -114,7 +114,7 @@ void	Channel::setinviteOnly(bool enable){
 // Abdo's mess
 
 const std::string &	Channel::getKey() const {
-	return this->key;
+	return (this->key);
 }
 
 void	Channel::addMember(Client * client) {
