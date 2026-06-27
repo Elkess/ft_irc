@@ -122,3 +122,11 @@ void	Channel::addMember(Client * client) {
 		return;
 	this->members[client->getFd()] = client;
 }
+
+bool	Channel::isInviteOnly() const {
+	return (this->inviteOnly);
+}
+
+bool	Channel::isInvited(int fd) const {
+	return (this->invited.find(fd) != this->invited.end());
+}

@@ -54,6 +54,8 @@ class	Channel
 		// Abdo's mess
 		const std::string&	getKey() const;
 		void				addMember(Client* client);
+		bool				isInviteOnly() const;
+		bool 				isInvited(int fd) const;
 };
 
 #endif
