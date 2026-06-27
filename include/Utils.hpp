@@ -20,5 +20,6 @@ struct Message
 Message						parseMessage(const std::string& line);
 Client*						findClientByNick(std::map<int, Client*> clients, const std::string& nick);
 std::vector<std::string>	splitString(const std::string& str, char delimiter);
+std::string					toLowerCase(const std::string s);
 
 #endif

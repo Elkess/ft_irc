@@ -1,5 +1,16 @@
 #include "../include/Utils.hpp"
 
+std::string	toLowerCase(const std::string s)
+{
+	const size_t	len = s.length();
+	std::string		lower_s = "";
+
+	for (size_t i = 0; i < len; i++)
+		lower_s += std::tolower(s[i]);
+
+	return (lower_s);
+}
+
 Client*	findClientByNick(std::map<int, Client*> clients, const std::string& nick)
 {
 	for (std::map<int, Client*>::iterator it = clients.begin();

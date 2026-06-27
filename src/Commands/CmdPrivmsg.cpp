@@ -2,17 +2,6 @@
 #include "../../include/Client.hpp"
 #include <map>
 
-std::string	toLowerCase(const std::string s)
-{
-	const size_t	len = s.length();
-	std::string		lower_s = "";
-
-	for (size_t i = 0; i < len; i++)
-		lower_s += std::tolower(s[i]);
-
-	return (lower_s);
-}
-
 void Server::handlePrivmsg(Client &client, const Message &msg)
 {
 	const std::vector<std::string>	args = msg.args;
