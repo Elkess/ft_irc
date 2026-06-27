@@ -42,10 +42,9 @@ void Server::handlePrivmsg(Client &client, const Message &msg)
 		return ;
 	}
 
-	// 4. Extract Targets and Loop (Comma-separated)
-	const std::string   targets = args[0];
-	std::stringstream   ss(targets);
-	std::string         target;
+	const std::string	targets = args[0];
+	std::stringstream	ss(targets);
+	std::string			target;
 
 	while (std::getline(ss, target, ','))
 	{
@@ -76,7 +75,7 @@ void	Server::handleChannelPrivmsg(Client &sender, const std::string &target, con
 		return ;
 	}
 
-	const std::string	privmsg = ":" + sender.getNickname() + "!" + sender.getUsername();
+	const std::string	privmsg = ":" + sender.getNickname() + "!" + sender.getUsername()
 								+ "@" + sender.getHostname() + " PRIVMSG " + target + ":"
 								+ message + "\r\n";
 

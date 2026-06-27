@@ -82,15 +82,11 @@ const std::string	Channel::getName() const {
 }
 
 bool Channel::isMember(int fd) const {
-	return (members.find(fd) != members.end());
+	return (this->members.find(fd) != this->members.end());
 }
 
 bool Channel::isOperator(int fd) const {
-	std::map<int, Client*>::const_iterator it = operators.find(fd);
-
-	if (it != operators.end())
-		return true;
-	return false;
+	return (this->operators.find(fd) != this->operators.end());
 }
 
 void	Channel::broadcast(Server &server, const std::string& message, Client &client)

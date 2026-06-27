@@ -44,29 +44,29 @@ void    modeCommand(Server &server, Client& client, const Message& msg) {
 	if (msg.args.size() == 1)
 	{
 		const std::string   modes = channel->getInfos(client.getFd());
-		std::cout << modes;
+		server.sendToClient(&client, modes);
 		return ;
 	}
 
 	if (!channel->isOperator(client.getFd()))
 	{
-		// Real IRC: 482 <client> <channel> :You're not channel operator
 		server.sendToClient(&client, ":ircserv 482 " + client.getNickname() + " #" + channel_name + " :You're not channel operator\r\n");
 		return ;
 	}
 
-	const std::string   modes_string = msg.args[1];
-	size_t  index = 0;
-	char    sign = '+';
-	for (size_t i = 0; i < modes_string.length(); i++)
+	const std::string	modes_string = msg.args[1];
+	size_t				index = 0;
+	char				sign = '+';
+	const size_t		len = modes_string.length();
+	for (size_t i = 0; i < len; i++)
 	{
-		char    m = modes_string[i];
-		if ( m == '+' || m == '-') {
+		char	m = modes_string[i];
+		if (m == '+' || m == '-') {
 			sign = m;
-			continue;
+			continue ;
 		}
 
-		std::string param = "";
+		std::string	param;
 		if (msg.args.size() > 2 + index)// #chann +i-l+k keeey
 			param = msg.args[2+index];
 		applyMode(server, client, *channel, sign, m, param);
@@ -83,7 +83,7 @@ bool    needsParam(char mode, char sign) {
 	return false;
 }
 
-void    applyMode(Server &server, Client &client, Channel& channel, char sign, char mode, const std::string& param)
+void	applyMode(Server &server, Client &client, Channel& channel, char sign, char mode, const std::string& param)
 {
 	switch (mode)
 	{
@@ -103,8 +103,7 @@ void    applyMode(Server &server, Client &client, Channel& channel, char sign, c
 			modeL(server, client, channel, (sign == '+'), param);
 			break;
 		default:
-			std::string modeStr(1, mode);
-			server.sendToClient(&client, ":ircserv 472 " + client.getNickname() + " " + modeStr + " :is unknown mode char to me\r\n");
+			server.sendToClient(&client, ":ircserv 472 " + client.getNickname() + " " + mode + " :is unknown mode char to me\r\n");
 			break;
 	}
 }
