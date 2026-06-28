@@ -3,7 +3,7 @@
 std::string	toLowerCase(const std::string s)
 {
 	const size_t	len = s.length();
-	std::string		lower_s = "";
+	std::string		lower_s;
 
 	for (size_t i = 0; i < len; i++)
 		lower_s += std::tolower(s[i]);
@@ -17,7 +17,7 @@ Client*	findClientByNick(std::map<int, Client*> clients, const std::string& nick
 		it != clients.end(); ++it)
 	{
 		if (it->second
-			&& it->second->getNickname() == nick)
+			&& it->second->getNickname() == toLowerCase(nick))
 			return (it->second);
 	}
 	return (NULL);

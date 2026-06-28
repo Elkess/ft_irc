@@ -11,7 +11,7 @@ void	modeO(Server &server, Client &client, Channel& channel, bool enable, const 
 void	modeL(Server &server, Client &client, Channel& channel, const bool enable, const std::string& limit);
 
 Channel*	Server::getChannel(const std::string &name) {
-	std::map<std::string, Channel*>::iterator it = channels.find(name);
+	std::map<std::string, Channel*>::iterator it = channels.find(toLowerCase(name));
 
 	if ( it != channels.end() )
 		return (it->second);
