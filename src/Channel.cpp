@@ -130,3 +130,19 @@ bool	Channel::isInviteOnly() const {
 bool	Channel::isInvited(int fd) const {
 	return (this->invited.find(fd) != this->invited.end());
 }
+
+void	Channel::removeMember(int fd, Server& server) {
+	if (this->members.find(fd) != this->members.end()) {
+		this->members.erase(fd);
+	}
+	if (this->operators.find(fd) != this->operators.end()) {
+		this->operators.erase(fd);
+	}
+	if (!this->members.empty() && this->operators.empty()) {
+		std::map<int, Client*>::iterator nextInLine = this->members.begin();
+		this->addOperator(nextInLine->first);
+
+		std::string modeMsg = ":ircserv MODE " + this->name + " +o " + nextInLine->second->getNickname() + "\r\n";
+		server.broadcastToChannel(*this, modeMsg);
+	}
+}
