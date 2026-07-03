@@ -6,12 +6,6 @@ void Server::handlePrivmsg(Client &client, const Message &msg)
 {
 	const std::vector<std::string>	args = msg.args;
 	std::string						client_nick = client.getNickname();
-	
-	if (!client.isRegistered())
-	{
-		this->sendToClient(&client, ":ircserv 451 " + (client_nick.empty() ? "*" : client_nick) + " :You have not registered\r\n");
-		return ;
-	}
 
 	if (args.empty() || args[0].empty())
 	{

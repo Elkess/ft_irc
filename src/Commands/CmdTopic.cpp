@@ -8,12 +8,6 @@ void	topicCommand(Server &server, Client &client, const Message &msg)
 	const std::string	nick = client.getNickname();
 	const int			fd_client = client.getFd();
 
-	if (!client.isRegistered())
-	{
-		server.sendToClient(&client, ":ircserv 451 " + (nick.empty() ? "*" : nick) + " :You have not registered\r\n");
-		return;
-	}
-
 	if (msg.args.empty())
 	{
 		server.sendToClient(&client, ":ircserv 461 " + nick + " TOPIC :Not enough parameters\r\n");
