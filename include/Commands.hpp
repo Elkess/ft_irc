@@ -8,12 +8,12 @@
 
 class Server;
 
-void    executeCommand(Server& server, Client* client, const Message& msg);
-void    passCommand(Server& server, Client* client, const Message& msg);
-void    nickCommand(Server& server, Client* client, const Message& msg);
-void    userCommand(Server& server, Client* client, const Message& msg);
+void	executeCommand(Server& server, Client* client, const Message& msg);
+void	passCommand(Server& server, Client* client, const Message& msg);
+void	nickCommand(Server& server, Client* client, const Message& msg);
+void	userCommand(Server& server, Client* client, const Message& msg);
 void	pingCommand(Server& server, Client* client, const Message& msg);
-void    capCommand(Server& server, Client* client, const Message& msg);  
+void	capCommand(Server& server, Client* client, const Message& msg);  
 
 // Mode funcs
 void	modeCommand(Server &server, Client& client, const Message& msg);

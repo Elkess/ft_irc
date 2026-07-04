@@ -2,31 +2,31 @@
 
 static void sendMotd(Server& server, Client *client)
 {
-    std::ifstream file("motd.txt");
+	std::ifstream file("motd.txt");
 
-    if (!file.is_open())
-    {
-        server.sendToClient(client,
-            ":ircserv 422 " + client->getNickname() +
-            " :MOTD File is missing\r\n");
-        return ;
-    }
+	if (!file.is_open())
+	{
+		server.sendToClient(client,
+			":ircserv 422 " + client->getNickname() +
+			" :MOTD File is missing\r\n");
+		return ;
+	}
 
-    server.sendToClient(client,
-        ":ircserv 375 " + client->getNickname() +
-        " :- ircserv Message of the Day -\r\n");
+	server.sendToClient(client,
+		":ircserv 375 " + client->getNickname() +
+		" :- ircserv Message of the Day -\r\n");
 
-    std::string line;
-    while (std::getline(file, line))
-    {
-        server.sendToClient(client,
-            ":ircserv 372 " + client->getNickname() +
-            " :- " + line + "\r\n");
-    }
+	std::string line;
+	while (std::getline(file, line))
+	{
+		server.sendToClient(client,
+			":ircserv 372 " + client->getNickname() +
+			" :- " + line + "\r\n");
+	}
 
-    server.sendToClient(client,
-        ":ircserv 376 " + client->getNickname() +
-        " :End of /MOTD command.\r\n");
+	server.sendToClient(client,
+		":ircserv 376 " + client->getNickname() +
+		" :End of /MOTD command.\r\n");
 }
 
 static void tryRegister(Server& server, Client* client)

@@ -55,7 +55,6 @@ class Bot
 		std::string getQuote() const;
 		std::string getFortune() const;
 		std::string getStatus() const;
-		std::string getDefinition() const;	
 };
 
 #endif

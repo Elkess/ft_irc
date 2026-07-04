@@ -2,9 +2,9 @@
 
 Channel* Server::addChannel(const std::string& name)
 {
-    Channel *channel = new Channel(name);
-    channels[name] = channel;
-    return channel;
+	Channel *channel = new Channel(name);
+	channels[name] = channel;
+	return channel;
 }
 
 bool Server::signalReceived = false;
@@ -103,8 +103,8 @@ void Server::runServer()
 	{
 		if (pollfds.empty())
 		{
-    		usleep(1000);
-    		continue;
+			usleep(1000);
+			continue;
 		}
 
 		int ret = poll(pollfds.data(), pollfds.size(), -1);
@@ -165,9 +165,6 @@ void Server::acceptNewClient()
 
 	if (client_socket_fd < 0)
 	{
-		if (errno == EAGAIN || errno == EWOULDBLOCK)
-			return ;
-
 		std::cerr << "Error: accept() failed.\n";
 		return ;
 	}
@@ -205,9 +202,6 @@ void Server::receiveData(int _fd)
 
 	if (bytes < 0)
 	{
-		if (errno == EAGAIN || errno == EWOULDBLOCK)
-			return ;
-
 		removeClient(_fd);
 		return ;
 	}
@@ -305,17 +299,6 @@ void Server::sendToClient(Client* client, const std::string& msg)
 
 		if (sent == -1)
 		{
-			if (errno == EINTR)
-				continue;
-
-			if (errno == EAGAIN || errno == EWOULDBLOCK)
-			{
-				std::cerr
-					<< "Warning: send buffer full for fd "
-					<< fd << "\n";
-				return ;
-			}
-
 			removeClient(fd);
 			return ;
 		}

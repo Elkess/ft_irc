@@ -157,8 +157,6 @@ std::string Bot::generateReply(const std::string& msg)
 		return (getFortune());
 	if (msg == "ready?")
 		return (getStatus());
-	if (msg == "who are you?")
-		return (getDefinition());
 	return ("Unknown command. Type 'help' for a list of commands.");
 }
 
@@ -173,20 +171,20 @@ std::string Bot::getTime() const
 
 std::string Bot::getDate() const
 {
-    std::time_t raw_time = std::time(NULL);
-    std::tm* time_info = std::localtime(&raw_time);
+	std::time_t raw_time = std::time(NULL);
+	std::tm* time_info = std::localtime(&raw_time);
 
-    char buffer[80];
-    std::strftime(buffer, sizeof(buffer), "%Y-%m-%d", time_info);
+	char buffer[80];
+	std::strftime(buffer, sizeof(buffer), "%Y-%m-%d", time_info);
 
-    return (buffer);
+	return (buffer);
 }
 
 std::string Bot::getHelp() const
 {
 	return (
 		"Ayzon commands: "
-		"help | time | date | joke | quote | fortune | ready? | who are you?"
+		"help | time | date | joke | quote | fortune | ready?"
 	);
 }
 
@@ -252,20 +250,6 @@ std::string Bot::getStatus() const
 		"If you are.",
 		"Ask again after you feel that you are ready.",
 		"Don't ask me; ask the compiler, he knows better than me.",
-	};
-
-	int size = sizeof(answers) / sizeof(answers[0]);
-	return (answers[std::rand() % size]);
-}
-
-std::string Bot::getDefinition() const
-{
-	std::string answers[] =
-	{
-		"I am Ayzon, keeper of sockets and destroyer of bugs.",
-		"I am Ayzon. I watch every segmentation fault.",
-		"I am Ayzon. I survived ft_irc so you don't have to.",
-		"I am Ayzon, observer of clients and channels."
 	};
 
 	int size = sizeof(answers) / sizeof(answers[0]);
