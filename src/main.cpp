@@ -15,7 +15,7 @@ int main(int ac, char **av)
 	errno = 0;
 	long port_l = std::strtol(av[1], &endptr, 10);
 
-	if (errno != 0 || endptr == av[1] || *endptr != '\0')
+	if (errno != 0 || *endptr != '\0')
 	{
 		std::cerr << "Error: invalid port (not a number)\n";
 		return (1);

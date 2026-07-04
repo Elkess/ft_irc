@@ -5,8 +5,9 @@ void pingCommand(Server& server, Client* client, const Message& msg)
 {
 	if (!client->isAuthenticated())
 	{
-		server.sendToClient(client,
-			":ircserv 451 :You have not registered\r\n");
+		server.sendToClient(client, ":ircserv 451 " +
+			(client->getNickname().empty() ? "*" : client->getNickname())
+			+ " :You have not registered\r\n");
 		return ;
 	}
 

@@ -1,6 +1,7 @@
 #ifndef COMMANDS_HPP
 # define COMMANDS_HPP
 
+# include <fstream>
 # include "Client.hpp"
 # include "Channel.hpp"
 # include "Utils.hpp"
