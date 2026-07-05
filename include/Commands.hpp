@@ -18,6 +18,7 @@ void	capCommand(Server& server, Client* client, const Message& msg);
 // Mode funcs
 void	modeCommand(Server &server, Client& client, const Message& msg);
 void	topicCommand(Server &server, Client &client, const Message &message);
+void    whoisCommand(Server& server, Client* client, const Message& msg);
 
 // Channel Commands:
 void	joinCommand(Server & server, Client * client, const Message& msg);

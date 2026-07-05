@@ -78,3 +78,47 @@ void	Server::handleUserPrivmsg(Client &sender, const std::string& target, const 
   
 	this->sendToClient(target_client, privmsg);
 }
+
+void whoisCommand(Server& server, Client* client, const Message& msg) {
+	if (msg.args.empty())
+	{
+		server.sendToClient(client, ":ircserv 431 " + client->getNickname() + " :No nickname given\r\n");
+		return;
+	}
+
+	const std::string target_nick = msg.args[0];
+	Client* target = findClientByNick(server.getClients(), target_nick);
+	
+	if (!target)
+	{
+		server.sendToClient(client, ":ircserv 401 " + client->getNickname() + " " + target_nick + " :No such nick/channel\r\n");
+		return;
+	}
+
+	// DEBUG: Print what we're actually sending
+	std::cout << "[WHOIS DEBUG] Sending hostname: '" << target->getHostname() << "'\n";
+	std::cout << "[WHOIS DEBUG] Username: '" << target->getUsername() << "'\n";
+	std::cout << "[WHOIS DEBUG] Realname: '" << target->getRealname() << "'\n";
+
+	server.sendToClient(client, ":ircserv 311 " + client->getNickname() + " " + target->getNickname() + " " + target->getUsername() + " " + target->getHostname() + " * :" + target->getRealname() + "\r\n");
+	server.sendToClient(client, ":ircserv 318 " + client->getNickname() + " " + target_nick + " :End of WHOIS list\r\n");
+}
+// void	whoisCommand(Server& server, Client* client, const Message& msg) {
+// 	if (msg.args.empty())
+// 	{
+// 		server.sendToClient(client, ":ircserv 431 " + client->getNickname() + " :No nickname given\r\n");
+// 		return;
+// 	}
+
+// 	const std::string target_nick = msg.args[0];
+
+// 	Client	*target = findClientByNick(server.getClients(), target_nick);
+// 	if (!target)
+// 	{
+// 		server.sendToClient(client, ":ircserv 401 " + client->getNickname() + " " + target_nick + " :No such nick/channel\r\n");
+// 		return;
+// 	}
+
+// 	server.sendToClient(client, ":ircserv 311 " + client->getNickname() + " " + target->getNickname() + " " + target->getUsername() + " " + target->getHostname() + " * :" + target->getRealname() + "\r\n");
+// 	server.sendToClient(client, ":ircserv 318 " + client->getNickname() + " " + target_nick + " :End of WHOIS list\r\n");
+// }
