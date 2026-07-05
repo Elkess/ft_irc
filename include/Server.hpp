@@ -47,16 +47,16 @@ class Server
 		void	removeClient(int _fd);
 		
 		// Communication
-    	void	  receiveData(int fd);
-		void    sendToClient(Client* client, const std::string& msg);
+		void	receiveData(int fd);
+		void	sendToClient(Client* client, const std::string& msg);
 
 
 		// Getters
 		const std::string&	getPassword() const;
-    	std::map<int, Client*>&	getClients();
+		std::map<int, Client*>&	getClients();
 
 		// Amino's mess
-    	std::map<std::string, Channel*>& getChannels();
+		std::map<std::string, Channel*>& getChannels();
 
 		// Amino's mess
 		Channel*	getChannel(const std::string &name);

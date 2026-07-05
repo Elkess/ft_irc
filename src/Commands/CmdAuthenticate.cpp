@@ -1,5 +1,33 @@
-#include "../../include/Commands.hpp"
 #include "../../include/Server.hpp"
+
+static void sendMotd(Server& server, Client *client)
+{
+	std::ifstream file("motd.txt");
+
+	if (!file.is_open())
+	{
+		server.sendToClient(client,
+			":ircserv 422 " + client->getNickname() +
+			" :MOTD File is missing\r\n");
+		return ;
+	}
+
+	server.sendToClient(client,
+		":ircserv 375 " + client->getNickname() +
+		" :- ircserv Message of the Day -\r\n");
+
+	std::string line;
+	while (std::getline(file, line))
+	{
+		server.sendToClient(client,
+			":ircserv 372 " + client->getNickname() +
+			" :- " + line + "\r\n");
+	}
+
+	server.sendToClient(client,
+		":ircserv 376 " + client->getNickname() +
+		" :End of /MOTD command.\r\n");
+}
 
 static void tryRegister(Server& server, Client* client)
 {
@@ -10,7 +38,9 @@ static void tryRegister(Server& server, Client* client)
 		const std::string& nick = client->getNickname();
 
 		server.sendToClient(client, ":ircserv 001 " + nick +
-			" :Welcome to the IRC Network " + nick + "!" + client->getUsername() + "@" + client->getHostname() + "\r\n");
+			" :Welcome to the IRC Network " + nick + 
+			"!" + client->getUsername() + "@" +
+			client->getHostname() + "\r\n");
 
 		server.sendToClient(client, ":ircserv 002 " + nick +
 			" :Your host is ircserv, running version 1.0\r\n");
@@ -21,7 +51,12 @@ static void tryRegister(Server& server, Client* client)
 		server.sendToClient(client, ":ircserv 004 " + nick +
 			" ircserv 1.0 o itkol\r\n");
 
-		std::cout << "Client registered: " << nick << "\n";
+		server.sendToClient(client, ":ircserv 005 " + nick +
+			" CHANTYPES= PREFIX= CASEMAPPING=ascii " +
+			"NICKLEN=9 CHANNELLEN= TOPICLEN= :are supported" +
+			" by this server");
+
+		sendMotd(server, client);
 	}
 }
 
@@ -75,7 +110,7 @@ void nickCommand(Server& server, Client* client, const Message& msg)
 
 	if (!client->isAuthenticated())
 	{
-		server.sendToClient(client, ":ircserv 451 :You have not registered\r\n");
+		server.sendToClient(client, ":ircserv 451 " + (nick.empty() ? "*" : nick) + " :You have not registered\r\n");
 		return ;
 	}
 
@@ -115,7 +150,9 @@ void userCommand(Server& server, Client* client, const Message& msg)
 
 	if (!client->isAuthenticated())
 	{
-		server.sendToClient(client, ":ircserv 451 :You have not registered\r\n");
+		server.sendToClient(client, ":ircserv 451 " +
+			(client->getNickname().empty() ? "*" : client->getNickname())
+			+ " :You have not registered\r\n");
 		return ;
 	}
 
@@ -171,7 +208,9 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 
 	if (!client->isRegistered())
 	{
-		server.sendToClient(client, ":ircserv 451 :You have not registered\r\n");
+		server.sendToClient(client, ":ircserv 451 " +
+			(client->getNickname().empty() ? "*" : client->getNickname())
+			+ " :You have not registered\r\n");
 		return ;
 	}
 

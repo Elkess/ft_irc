@@ -11,10 +11,10 @@ const std::string	Channel::getInfos(int fd) const {
 	std::ostringstream	oss;
 	std::string			nick;
 
-    std::map<int, Client*>::const_iterator it = members.find(fd);
-    if (it != members.end() && it->second) {
-        nick = it->second->getNickname();
-    }
+	std::map<int, Client*>::const_iterator it = members.find(fd);
+	if (it != members.end() && it->second) {
+		nick = it->second->getNickname();
+	}
 
 	oss << ":ircserv 324 "
 		<< nick << " "
