@@ -20,7 +20,7 @@ void	topicCommand(Server &server, Client &client, const Message &message);
 
 // Channel Commands:
 void	joinCommand(Server & server, Client * client, const Message& msg);
-void	partCommand(Server &server, Client *client, const Message& msg);
+void	kickCommand(Server &server, Client *client, const Message& msg);
 
 
 bool	needsParam(char mode, char sign);
