@@ -33,7 +33,6 @@ void	modeCommand(Server &server, Client& client, const Message& msg) {
 		return ;
 	}
 
-	channel_name = channel_name.substr(1);
 	Channel* channel = server.getChannel(channel_name);
 	if (!channel)
 	{
