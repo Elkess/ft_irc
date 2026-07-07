@@ -219,8 +219,8 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 		joinCommand(server, client, msg);
 	// else if (cmd == "INVITE")
 	// 	 inviteCommand(/*parameters*/);
-	// else if (cmd == "KICK")
-	// 	 kickCommand(/*parameters*/);
+	else if (cmd == "KICK")
+		 kickCommand(server, client, msg);
 	// else if (cmd == "QUIT")
 	// 	 quitCommand(/*parameters*/);
 	// Melkess's section
