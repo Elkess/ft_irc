@@ -102,7 +102,7 @@ void	applyMode(Server &server, Client &client, Channel& channel, char sign, char
 			modeL(server, client, channel, (sign == '+'), param);
 			break;
 		default:
-			server.sendToClient(&client, ":ircserv 472 " + client.getNickname() + " " + mode + " :is unknown mode char to me\r\n");
+			server.sendToClient(&client, ":ircserv 472 " + client.getNickname() + " " + mode + " :is unk#3nown mode char to me\r\n");
 			break;
 	}
 }

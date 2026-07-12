@@ -54,7 +54,7 @@ static void tryRegister(Server& server, Client* client)
 		server.sendToClient(client, ":ircserv 005 " + nick +
 			" CHANTYPES= PREFIX= CASEMAPPING=ascii " +
 			"NICKLEN=9 CHANNELLEN= TOPICLEN= :are supported" +
-			" by this server");
+			" by this server\r\n");
 
 		sendMotd(server, client);
 	}
@@ -205,7 +205,8 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 		pingCommand(server, client, msg);
 		return ;
 	}
-
+	if (cmd == "PONG")
+		return ;
 	if (!client->isRegistered())
 	{
 		server.sendToClient(client, ":ircserv 451 " +
@@ -230,6 +231,7 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 		topicCommand(server, *client, msg);
 	else if (cmd == "PRIVMSG")
 		server.handlePrivmsg(*client, msg);
+	
 	else
 		server.sendToClient(client, ":ircserv 421 " + cmd + " :Unknown command\r\n");
 }
