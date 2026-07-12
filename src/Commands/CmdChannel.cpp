@@ -202,3 +202,36 @@ void	inviteCommand(Server & server, Client * client, const Message & msg) {
 	std::string inviteMsg = prefix + " INVITE " + targetNick + " :" + channelName + "\r\n";
 	server.sendToClient(targetClient, inviteMsg);
 }
+
+void quitCommand(Server &server, Client *client, const Message& msg)
+{
+	std::string reason = "Client Quit";
+	if (!msg.args.empty()) {
+		reason = msg.args[0];
+	}
+
+	std::string prefix = ":" + client->getNickname() + "!" + client->getUsername() + "@" + client->getHostname();
+	std::string quitMsg = prefix + " QUIT :" + reason + "\r\n";
+
+	std::map<std::string, Channel*>& allChannels = server.getChannels();
+	std::map<std::string, Channel*>::iterator it = allChannels.begin();
+	
+	while (it != allChannels.end()) {
+		Channel* currentChannel = it->second;
+
+		if (currentChannel->isMember(client->getFd())) {
+			server.broadcastToChannel(*currentChannel, quitMsg);
+			currentChannel->removeMember(client->getFd(), server);
+
+			if (currentChannel->getMembers().empty()) {
+				delete currentChannel;
+				allChannels.erase(it++);
+				continue; 
+			}
+		}
+		++it;
+	}
+
+	server.sendToClient(client, "ERROR :Closing Link (" + client->getNickname() + ")[QUIT: " + reason + "]\r\n");
+	server.disconnectClient(client->getFd());
+}

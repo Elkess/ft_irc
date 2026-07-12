@@ -22,6 +22,7 @@ void	topicCommand(Server &server, Client &client, const Message &message);
 void	joinCommand(Server & server, Client * client, const Message& msg);
 void	kickCommand(Server &server, Client *client, const Message& msg);
 void	inviteCommand(Server & server, Client * client, const Message & msg);
+void    quitCommand(Server &server, Client *client, const Message& msg);
 
 bool	needsParam(char mode, char sign);
 
