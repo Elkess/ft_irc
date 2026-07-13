@@ -1,7 +1,36 @@
-# ft_irc - 𝐀𝐲𝐳𝐨𝐧 
+*This project has been created as part of the 42 curriculum by noaziki, aessaber and melkess.*
 
+# ft_irc - Internet Relay Chat Server
 
-## 📂 Project Architecture & File Structure
+An RFC-compliant Internet Relay Chat (IRC) server written in C++ 98. This project implements a fully functional, multi-client IRC server from scratch using non-blocking I/O multiplexing. It allows users to connect via official IRC clients, join channels, exchange messages, and manage channels with operator privileges.
+
+---
+
+## Table of Contents
+- [Description](#description)
+- [Project Architecture and File Structure](#project-architecture-and-file-structure)
+- [Team Contributions](#team-contributions)
+- [Features](#features)
+  - [Mandatory Part](#mandatory-part)
+  - [Bonus Part](#bonus-part)
+- [Instructions](#instructions)
+  - [Compilation](#compilation)
+  - [Execution](#execution)
+  - [Connecting with a Client](#connecting-with-a-client)
+- [Technical Architecture](#technical-architecture)
+- [Resources and AI Disclosure](#resources-and-ai-disclosure)
+
+---
+
+## Description
+
+The ft_irc project focuses on understanding low-level network socket programming, the TCP/IP protocol suite, and non-blocking I/O multiplexing using a single poll() loop (or system equivalent). 
+
+The server acts as a central hub that manages incoming TCP client connections, parses the incoming IRC command streams (including handling fragmented or partial packets), and dispatches messages to appropriate recipients or channels.
+
+---
+
+## Project Architecture and File Structure
 
 ```text
 ft_irc/
@@ -20,9 +49,12 @@ ft_irc/
 │   ├── Server.cpp          # Core socket configuration and non-blocking event-loop
 │   ├── Utils.cpp           # Tokenizing, sub-string matching, and text validation
 │   └── Commands/           # Modularized command processing engine
-│       ├── CmdAuthenticate.cpp # PASS, NICK, USER processing
-│       ├── CmdChannel.cpp      # JOIN, KICK, INVITE, TOPIC, MODE execution
-│       └── CmdMessage.cpp       # PRIVMSG routing logic
+│       ├── CmdAuthenticate.cpp # PASS, NICK, USER, CAP processing
+│       ├── CmdChannel.cpp      # JOIN, KICK, INVITE
+│       ├── CmdMessage.cpp       # PING
+│       ├── CmdPrivmsg.cpp
+│       ├── CmdMode.cpp
+│       └── CmdTopic.cpp
 └── bot/
     ├── Makefile
     ├── include/
@@ -36,48 +68,115 @@ ft_irc/
         ├── IRCMessage.cpp
         └── BotUtils.cpp
 ```
+---
 
-## Branch 1: Core Infrastructure(noaziki)
-- Server
-- Bot
-- Authentication
+## Team Contributions
 
-## Branch 2: Channel Management(aessaber)
-- Join
-- Invite
-- Kick
-- Quit
+This project was built collaboratively, with the development duties divided into distinct operational branches:
 
-## Branch 3: Communication & Modes(melkess)
-- Mode
-- Topic
-- Privmsg
-- File transfer
+- **Core Infrastructure (noaziki)**: Responsible for the core server architecture, bot implementation, connection authentication, and processing standard network handshake commands including `PASS`, `USER`, `NICK`, `CAP`, and `PING`.
 
-## Noaziki Architecture Blueprint
+- **Channel Management (aessaber)**: Designed the state machine for channel interaction and structured command logic for users joining and exiting rooms, including `JOIN`, `INVITE`, `KICK`, and `QUIT` operations.
+
+- **Communication and Modes (melkess)**: Implemented client-to-client messaging protocols, topic controls, channel configuration layers, and standard Direct Client-to-Client (DCC) file transfers via `PRIVMSG`, `MODE`, `TOPIC`, and File Transfer protocols.
+
+---
+
+## Features
+
+### Mandatory Part
+Our implementation includes all standard IRC requirements to support a fully interactive chat environment:
+
+*   **Capabilities and Handshake Negotiation:** Full support for the `CAP` negotiation sequence (`CAP LS`, `CAP REQ`, and `CAP END`) to ensure perfect compatibility with modern graphical IRC clients.
+*   **Active Connection Verification:** Handles `PING` commands to respond with standard `PONG` payloads, maintaining clean connections and detecting half-open or hung client connections.
+*   **Connection and User Registration:** Handles the standard client handshake sequence via `PASS` (server password verification), `NICK` (setting a unique nickname), and `USER` (specifying username and realname details) to establish a valid session.
+*   **Channel Operations:**
+    *   `JOIN` channels and automatically distribute messages to all active channel members.
+    *   `PRIVMSG` for private messaging between individual users or to channels.
+*   **Operator Privilege Commands:**
+    *   `KICK` - Eject a client from a channel.
+    *   `INVITE` - Invite a client to an invite-only channel.
+    *   `TOPIC` - View or modify the channel's topic.
+    *   `MODE` - Manage channel modes and permissions:
+        *   `i`: Toggle Invite-only mode.
+        *   `t`: Restrict `TOPIC` editing to operators.
+        *   `k`: Configure/remove a channel key (password).
+        *   `o`: Promote or demote channel operators.
+        *   `l`: Impose a limit on the maximum number of users in a channel.
+
+### Bonus Part
+*   **File Transfer:** Supports direct client-to-client file sharing through standard DCC protocols.
+*   **Interactive Bot:** An automated companion bot integrated into the server that responds to user queries, provides server status information, and offers utility commands.
+
+---
+
+## Instructions
+
+### Compilation
+The project comes with a robust, relink-proof Makefile that compiles the source code under the C++ 98 standard.
+
+To compile the server, run:
+```bash
+make
 ```
-                     +----------------------------+
-                     |         Main Loop          | <-- Signals (SIGINT)
-                     |   (poll / select / kqueue) |
-                     +--------------+-------------+
-                                    |
-            +-----------------------+-----------------------+
-            | POLLIN on Server Socket                       | POLLIN on Client Socket
-            v                                               v
-+-----------------------+                       +------------------------+
-| accept() New Client   |                       | recv() Raw Packet Data |
-| Set Non-blocking      |                       | Append to User Buffer  |
-| Create Client Instance|                       +-----------+------------+
-+-----------------------+                                   |
-                                                            v
-                                                +------------------------+
-                                                | Extract Full Lines     | (Split by \r\n) 
-                                                | Loop Through Commands  |
-                                                +-----------+------------+
-                                                            |
-                                                            v
-                                                +------------------------+
-                                                | Command Parser /       | (Executes PASS, NICK,
-                                                | Authentication Engine  |  USER, PRIVMSG...)
-                                                +------------------------+
+This produces the `ircserv` executable using the flags `-Wall -Wextra -Werror -std=c++98`.
+
+To clean up object files or recompile from scratch:
+```bash
+make clean    # Removes object files
+make fclean   # Removes object files and the executable
+make re       # Forces a complete re-compilation
 ```
+
+### Execution
+Run the executable with a designated port and connection password:
+
+```bash
+./ircserv <port> <password>
+```
+*   **port**: The port number the server listens on for incoming connections (e.g., 2175).
+*   **password**: The password clients must provide to successfully authenticate.
+
+Example:
+```bash
+./ircserv 2175 secret_password
+```
+
+### Connecting with a Client
+You can test the server using standard terminal tools like nc or dedicated IRC clients (such as HexChat, Irssi, or AdiIRC).
+
+#### Testing Packet Aggregation (with netcat)
+To verify that the server correctly reconstructs partial commands sent over a low-bandwidth or fragmented stream, run:
+```bash
+nc -C 127.0.0.1 2175
+```
+Then send this commands:
+```text
+PASS secret_password
+NICK guest
+USER guest 0 * :realname
+```
+
+---
+
+## Technical Architecture
+
+*   **Single-Threaded Multiplexing:** To comply with subject restrictions, the server runs strictly on a single thread without utilizing fork(). 
+*   **Non-Blocking I/O:** File descriptors for both the listening socket and connected clients are configured as non-blocking (O_NONBLOCK) via fcntl(). 
+*   **Event Handling:** A central multiplexing loop powered by poll() manages socket readiness (reading, writing, and handling disconnection events) efficiently without wasting CPU cycles.
+*   **Buffer Reconstruction:** The server maintains input buffers for each connected socket to cleanly aggregate partial packets and split incoming command chains on \r\n boundaries.
+
+---
+
+## Resources and AI Disclosure
+
+### Academic and Technical References
+*   **RFC 1459 / RFC 2812:** The official specifications of the Internet Relay Chat Protocol.
+*   **Beej's Guide to Network Programming:** A cornerstone tutorial on Unix sockets and multiplexing APIs.
+*   **Modern C++ Reference (cppreference.com):** Guidelines on standard containers, memory management, and stream formatting in C++ 98.
+
+### AI Usage Disclosure
+In accordance with the pedagogical guidelines of the 42 Network, Artificial Intelligence was utilized strictly as a conceptual, architectural, and educational assistant. No code was generated or directly copied into this repository. AI support was limited to:
+- **Protocol Verification**: Clarifying behavioral details of the IRC RFC 1459 and RFC 2812 protocols, particularly command sequences, expected numeric replies, and registration flows.
+- **Architectural Guidance**: Discussing structural strategies for non-blocking file descriptor management and buffering data packets during a multiplexed `poll()` event loop.
+- **Documentation Formatting**: Assisting in structuring and styling this technical `README.md` file to clearly organize compilation guides, contribution details, and architecture overviews. 
