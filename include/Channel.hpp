@@ -59,6 +59,9 @@ class	Channel
 
 		const std::string&	getKey() const;
 		void				addMember(Client* client);
+		bool				isInviteOnly() const;
+		bool 				isInvited(int fd) const;
+		void				removeMember(int fd, Server& server);
 };
 
 #endif

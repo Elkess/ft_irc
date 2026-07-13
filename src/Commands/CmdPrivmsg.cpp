@@ -6,12 +6,6 @@ void Server::handlePrivmsg(Client &client, const Message &msg)
 {
 	const std::vector<std::string>	args = msg.args;
 	std::string						client_nick = client.getNickname();
-	
-	if (!client.isRegistered())
-	{
-		this->sendToClient(&client, ":ircserv 451 " + (client_nick.empty() ? "*" : client_nick) + " :You have not registered\r\n");
-		return ;
-	}
 
 	if (args.empty() || args[0].empty())
 	{
@@ -83,4 +77,24 @@ void	Server::handleUserPrivmsg(Client &sender, const std::string& target, const 
 								+ " :" + message + "\r\n";
   
 	this->sendToClient(target_client, privmsg);
+}
+
+void	whoisCommand(Server& server, Client* client, const Message& msg) {
+	if (msg.args.empty())
+	{
+		server.sendToClient(client, ":ircserv 431 " + client->getNickname() + " :No nickname given\r\n");
+		return;
+	}
+
+	const std::string target_nick = msg.args[0];
+
+	Client	*target = findClientByNick(server.getClients(), target_nick);
+	if (!target)
+	{
+		server.sendToClient(client, ":ircserv 401 " + client->getNickname() + " " + target_nick + " :No such nick/channel\r\n");
+		return;
+	}
+
+	server.sendToClient(client, ":ircserv 311 " + client->getNickname() + " " + target->getNickname() + " " + target->getUsername() + " " + target->getHostname() + " * :" + target->getRealname() + "\r\n");
+	server.sendToClient(client, ":ircserv 318 " + client->getNickname() + " " + target_nick + " :End of WHOIS list\r\n");
 }

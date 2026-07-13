@@ -259,14 +259,16 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 
 	// Aessaber's section
 	else if (cmd == "JOIN")
-		 joinCommand(server, client, msg);
+		joinCommand(server, client, msg);
 	// else if (cmd == "INVITE")
 	// 	 inviteCommand(/*parameters*/);
-	// else if (cmd == "KICK")
-	// 	 kickCommand(/*parameters*/);
+	else if (cmd == "KICK")
+		 kickCommand(server, client, msg);
 	// else if (cmd == "QUIT")
 	// 	 quitCommand(/*parameters*/);
 	// Melkess's section
+	else if (cmd == "WHOIS")
+		whoisCommand(server,  client, msg);
 	else if (cmd == "MODE")
 		modeCommand(server, *client, msg);
 	else if (cmd == "TOPIC")
@@ -277,3 +279,4 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 	else
 		server.sendToClient(client, ":ircserv 421 " + cmd + " :Unknown command\r\n");
 }
+
