@@ -10,11 +10,15 @@ Channel* Server::addChannel(const std::string& name)
 bool Server::signalReceived = false;
 
 Server::Server() : socketFd(-1)
-{}
+{
+	supportedCaps.push_back("multi-prefix");
+}
 
 Server::Server(int port, const std::string& password)
 		: socketFd(-1), port(port), password(password)
-{}
+{
+	supportedCaps.push_back("multi-prefix");
+}
 
 Server::~Server()
 {
@@ -273,9 +277,14 @@ std::map<int, Client*>& Server::getClients()
 	return (clients);
 }
 
-std::map<std::string, Channel*>& Server::getChannels() // DON'T PUSH
+std::map<std::string, Channel*>& Server::getChannels()
 {
 	return (this->channels);
+}
+
+const std::vector<std::string>& Server::getSupportedCaps() const
+{
+	return (supportedCaps);
 }
 
 void Server::sendToClient(Client* client, const std::string& msg)

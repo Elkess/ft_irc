@@ -3,23 +3,23 @@
 
 # include <string>
 # include <cctype>
+# include <vector>
 # include <sys/socket.h>
 
 class Client
 {
 	private:
-		int			fd;
-		std::string	nickname; // maximum length of nine (9) characters | protocol grammar rules
-		std::string	username; // USER command.
-		std::string	hostname; 
-		std::string	realname;
-		std::string	buffer; // Temporary storage for incoming data. Like TCP
-		bool		authenticated;// {PASS}
-		bool		registered; // Indicates whether the user completed IRC registration.{PASS, NICK, USER}
-		/*
-			Auth : security gate
-			Registration : dentity completion step
-		*/
+		int							fd;
+		std::string					nickname;
+		std::string					username;
+		std::string					hostname; 
+		std::string					realname;
+		std::string					buffer;
+		bool						authenticated;
+		bool						registered;
+    	bool 						capNegotiating;
+    	std::vector<std::string>	capabilities;
+
 	public:
 		Client();
 		Client(int _fd);
@@ -41,6 +41,8 @@ class Client
 		void	setRealname(const std::string& real);
 		void	setAuthenticated(bool value);
 		void	setRegistered(bool value);
+		void	setCapNegotiating(bool value);
+		void	addCapability(const std::string& cap);
 
 		void	appendBuffer(const std::string& data);
 		void	clearBuffer();
@@ -50,6 +52,8 @@ class Client
 		bool	isRegistered() const;
 		bool	isAuthenticated() const;
 		bool 	isValidNickname(const std::string& nick) const;
+		bool	isCapNegotiating() const;
+		bool	hasCapability(const std::string& cap) const;
 };
 
 

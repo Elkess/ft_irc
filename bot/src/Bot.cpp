@@ -162,7 +162,7 @@ std::string Bot::generateReply(const std::string& msg)
 
 std::string Bot::getTime() const
 {
-	std::time_t raw_time = std::time(NULL);
+	std::time_t raw_time = time(NULL);
 	std::string t = std::ctime(&raw_time);
 	if (!t.empty() && t[t.size() - 1] == '\n')
 		t.erase(t.size() - 1);
@@ -171,7 +171,7 @@ std::string Bot::getTime() const
 
 std::string Bot::getDate() const
 {
-	std::time_t raw_time = std::time(NULL);
+	std::time_t raw_time = time(NULL);
 	std::tm* time_info = std::localtime(&raw_time);
 
 	char buffer[80];

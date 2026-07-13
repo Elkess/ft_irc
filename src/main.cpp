@@ -26,7 +26,7 @@ int main(int ac, char **av)
 		return (1);
 	}
 
-	std::srand(std::time(NULL));
+	std::srand(time(NULL));
 
 	int port = static_cast<int>(port_l);
 	std::string password = av[2];
