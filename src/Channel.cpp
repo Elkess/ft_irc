@@ -128,12 +128,10 @@ const std::string&	Channel::getTopicSetter() const {
 
 std::string	Channel::getTopicTime() const {
 	std::stringstream ss;
-    ss << this->topicTime;
-    std::string str = ss.str();
-    return (str);
+	ss << this->topicTime;
+	std::string str = ss.str();
+	return (str);
 }
-
-// Abdo's mess
 
 const std::string &	Channel::getKey() const {
 	return (this->key);

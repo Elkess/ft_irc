@@ -2,6 +2,7 @@
 # define COMMANDS_HPP
 
 # include <fstream>
+# include <cstdlib>
 # include "Client.hpp"
 # include "Channel.hpp"
 # include "Utils.hpp"

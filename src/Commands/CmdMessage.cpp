@@ -3,21 +3,26 @@
 
 void pingCommand(Server& server, Client* client, const Message& msg)
 {
-	if (!client->isAuthenticated())
+	if (msg.trailing.empty() && msg.args.empty())
 	{
-		server.sendToClient(client, ":ircserv 451 " +
-			(client->getNickname().empty() ? "*" : client->getNickname())
-			+ " :You have not registered\r\n");
-		return ;
+		std::string nick;
+
+		if (client->getNickname().empty())
+    		nick = "*";
+		else
+    		nick = client->getNickname();
+		server.sendToClient(client,
+			":ircserv 461 " + nick + " PING :Not enough parameters\r\n");
+		return;
 	}
 
 	std::string token;
+
 	if (!msg.trailing.empty())
 		token = msg.trailing;
-	else if (!msg.args.empty())
-		token = msg.args[0];
 	else
-		return ;
+		token = msg.args[0];
 
-	server.sendToClient(client, "PONG :" + token + "\r\n");
+	server.sendToClient(client,
+		":ircserv PONG ircserv :" + token + "\r\n");
 }

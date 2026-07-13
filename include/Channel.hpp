@@ -2,6 +2,7 @@
 #define CHANNEL_HPP
 
 # include <string>
+# include <sstream>
 # include <map>
 # include <set>
 # include "Client.hpp"
@@ -27,7 +28,6 @@ class	Channel
   public:
 		Channel(){};
 		~Channel(){};
-		// Amine's mess
 		Channel(const std::string& _name) : name(_name)
 		{
 			inviteOnly = false;
@@ -57,7 +57,6 @@ class	Channel
 		const std::string&	getTopicSetter() const;
 		std::string			getTopicTime() const;
 
-		// Abdo's mess
 		const std::string&	getKey() const;
 		void				addMember(Client* client);
 		bool				isInviteOnly() const;

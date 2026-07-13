@@ -31,7 +31,8 @@ static void sendMotd(Server& server, Client *client)
 
 static void tryRegister(Server& server, Client* client)
 {
-	if (!client->isRegistered() && client->canRegister())
+	if (!client->isRegistered() && client->canRegister()
+    	&& !client->isCapNegotiating())
 	{
 		client->setRegistered(true);
 
@@ -54,7 +55,7 @@ static void tryRegister(Server& server, Client* client)
 		server.sendToClient(client, ":ircserv 005 " + nick +
 			" CHANTYPES= PREFIX= CASEMAPPING=ascii " +
 			"NICKLEN=9 CHANNELLEN= TOPICLEN= :are supported" +
-			" by this server");
+			" by this server\r\n");
 
 		sendMotd(server, client);
 	}
@@ -62,10 +63,64 @@ static void tryRegister(Server& server, Client* client)
 
 void capCommand(Server& server, Client* client, const Message& msg)
 {
-	if (!msg.args.empty() && msg.args[0] == "LS")
-		server.sendToClient(client, ":ircserv CAP * LS :\r\n");
-	else if (!msg.args.empty() && msg.args[0] == "REQ")
-		server.sendToClient(client, ":ircserv CAP * NAK :" + msg.trailing + "\r\n");
+	if (client->isRegistered())
+    {
+        server.sendToClient(client,
+            ":ircserv 462 " + client->getNickname()
+            + " :You may not reregister\r\n");
+        return;
+    }
+
+    if (msg.args.empty())
+    {
+		client->setCapNegotiating(true);
+        server.sendToClient(client,
+            ":ircserv CAP * LS :\r\n");
+        return;
+    }
+
+    if (msg.args[0] == "LS")
+    {
+        client->setCapNegotiating(true);
+
+        std::string caps;
+
+        for (size_t i = 0; i < server.getSupportedCaps().size(); i++)
+        {
+            if (i != 0)
+                caps += " ";
+
+            caps += server.getSupportedCaps()[i];
+        }
+
+        server.sendToClient(client,
+            ":ircserv CAP * LS :" + caps + "\r\n");
+    }
+
+    else if (msg.args[0] == "REQ")
+    {
+        if (msg.trailing == "multi-prefix")
+        {
+            client->addCapability("multi-prefix");
+
+            server.sendToClient(client,
+                ":ircserv CAP * ACK :multi-prefix\r\n");
+        }
+        else
+        {
+            server.sendToClient(client,
+                ":ircserv CAP * NAK :" + msg.trailing + "\r\n");
+        }
+    }
+
+    else if (msg.args[0] == "END")
+	{
+    	if (client->isCapNegotiating())
+    	{
+    	    client->setCapNegotiating(false);
+    	    tryRegister(server, client);
+    	}
+	}
 }
 
 void passCommand(Server& server, Client* client, const Message& msg)
@@ -108,12 +163,6 @@ void nickCommand(Server& server, Client* client, const Message& msg)
 		return ;
 	}
 
-	if (!client->isAuthenticated())
-	{
-		server.sendToClient(client, ":ircserv 451 " + (nick.empty() ? "*" : nick) + " :You have not registered\r\n");
-		return ;
-	}
-
 	if (!client->isValidNickname(nick))
 	{
 		server.sendToClient(client, ":ircserv 432 " + nick + " :Erroneous nickname\r\n");
@@ -133,26 +182,19 @@ void nickCommand(Server& server, Client* client, const Message& msg)
 	client->setNickname(nick);
 	std::cout << "[NICK] " << (oldNick.empty() ? "(none)" : oldNick) << " -> " << nick << "\n";
 
-	// Notify only if already registered (nick change mid-session)
 	if (client->isRegistered())
-		server.sendToClient(client, ":" + oldNick + " NICK :" + nick + "\r\n");
+		server.sendToClient(client, ":" + oldNick + "!" +
+			client->getUsername() + "@" + client->getHostname() +
+			" NICK :" + nick + "\r\n");
 
 	tryRegister(server, client);
 }
 
 void userCommand(Server& server, Client* client, const Message& msg)
 {
-	if (msg.args.size() < 3 || msg.trailing.empty())
+	if (msg.args.size() != 3 || msg.trailing.empty())
 	{
 		server.sendToClient(client, ":ircserv 461 USER :Not enough parameters\r\n");
-		return ;
-	}
-
-	if (!client->isAuthenticated())
-	{
-		server.sendToClient(client, ":ircserv 451 " +
-			(client->getNickname().empty() ? "*" : client->getNickname())
-			+ " :You have not registered\r\n");
 		return ;
 	}
 
@@ -205,7 +247,8 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 		pingCommand(server, client, msg);
 		return ;
 	}
-
+	if (cmd == "PONG")
+		return ;
 	if (!client->isRegistered())
 	{
 		server.sendToClient(client, ":ircserv 451 " +
@@ -232,6 +275,7 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 		topicCommand(server, *client, msg);
 	else if (cmd == "PRIVMSG")
 		server.handlePrivmsg(*client, msg);
+	
 	else
 		server.sendToClient(client, ":ircserv 421 " + cmd + " :Unknown command\r\n");
 }

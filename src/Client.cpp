@@ -5,7 +5,8 @@ Client::Client()
 	  nickname(""), username(""),
 	  hostname(""), realname(""),
 	  buffer(""), authenticated(false),
-	  registered(false)
+	  registered(false),
+	  capNegotiating(false)
 {}
 
 Client::Client(int _fd)
@@ -13,7 +14,8 @@ Client::Client(int _fd)
 	  nickname(""), username(""),
 	  hostname(""), realname(""),
 	  buffer(""), authenticated(false),
-	  registered(false)
+	  registered(false),
+	  capNegotiating(false)
 {}
 
 Client::~Client()
@@ -94,6 +96,15 @@ void Client::setRegistered(bool value)
 	registered = value;
 }
 
+void Client::setCapNegotiating(bool value)
+{
+	capNegotiating = value;
+}
+
+void Client::addCapability(const std::string& cap)
+{
+	capabilities.push_back(cap);
+}
 
 void Client::appendBuffer(const std::string& data)
 {
@@ -133,4 +144,19 @@ bool Client::isValidNickname(const std::string& nick) const
 	}
 
 	return (true);
+}
+
+bool Client::isCapNegotiating() const
+{
+	return capNegotiating;
+}
+
+bool Client::hasCapability(const std::string& cap) const
+{
+	for (size_t i = 0; i < capabilities.size(); i++)
+	{
+		if (capabilities[i] == cap)
+			return true;
+	}
+	return false;
 }

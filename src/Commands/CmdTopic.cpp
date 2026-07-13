@@ -56,7 +56,7 @@ void	topicCommand(Server &server, Client &client, const Message &msg)
 
 	channel->setTopic(msg.trailing);
 	channel->setTopicSetter(nick + "!" + client.getUsername() + "@" + client.getHostname());
-	channel->setTopicTime(std::time(NULL));
+	channel->setTopicTime(time(NULL));
 
 	server.broadcastToChannel(
 		*channel,
