@@ -233,5 +233,5 @@ void quitCommand(Server &server, Client *client, const Message& msg)
 	}
 
 	server.sendToClient(client, "ERROR :Closing Link (" + client->getNickname() + ")[QUIT: " + reason + "]\r\n");
-	server.disconnectClient(client->getFd());
+	server.removeClient(client->getFd());
 }
