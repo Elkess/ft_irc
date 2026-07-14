@@ -7,6 +7,8 @@
 # include <set>
 # include "Client.hpp"
 
+#define MAX_TOPIC_LENGTH 512
+
 class Server;
 
 class	Channel
