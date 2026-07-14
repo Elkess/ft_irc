@@ -29,7 +29,7 @@ void	modeCommand(Server &server, Client& client, const Message& msg) {
 
 	if ( channel_name[0] != '#' && channel_name[0] != '&' )
 	{
-		server.sendToClient(&client, ":ircserv 403 " + client.getNickname() + " " + channel_name +  " :Bad Channel Mask");
+		server.sendToClient(&client, ":ircserv 476 " + client.getNickname() + " " + channel_name +  " :Bad Channel Mask");
 		return ;
 	}
 
