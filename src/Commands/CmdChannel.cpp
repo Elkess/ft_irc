@@ -199,7 +199,7 @@ void	inviteCommand(Server & server, Client * client, const Message & msg) {
 
 	channel->addInvite(targetClient->getFd());
 
-	server.sendToClient(client, ":" + client->getNickname() + "!" + client->getUsername() + "@" + client->getHostname() + " INVITE " + targetNick + " :" + channelName + "\r\n");
+	server.sendToClient(client, "341 " + client->getNickname() + " " + targetNick + " " + channelName + "\r\n");
 
 	std::string prefix = ":" + client->getNickname() + "!" + client->getUsername() + "@" + client->getHostname();
 	std::string inviteMsg = prefix + " INVITE " + targetNick + " :" + channelName + "\r\n";
