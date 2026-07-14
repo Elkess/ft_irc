@@ -72,6 +72,9 @@ void joinCommand(Server & server, Client * client, const Message & msg) {
 			targetChannel->addOperator(client->getFd());
 		} else {
 			targetChannel = it->second;
+			if (targetChannel->isMember(client->getFd())) {
+        		continue;
+    		}
 			if (!targetChannel->getKey().empty()) {
 				if (providedKey != targetChannel->getKey()) {
 					server.sendToClient(client, "475 " + client->getNickname() + " " + channelName + " :Cannot join channel (+k)\r\n");
@@ -196,7 +199,7 @@ void	inviteCommand(Server & server, Client * client, const Message & msg) {
 
 	channel->addInvite(targetClient->getFd());
 
-	server.sendToClient(client, ":" + client->getNickname() + "!" + client->getUsername() + "@" + client->getHostname() + " INVITE " + targetNick + " :" + channelName + "\r\n");
+	server.sendToClient(client, "341 " + client->getNickname() + " " + targetNick + " " + channelName + "\r\n");
 
 	std::string prefix = ":" + client->getNickname() + "!" + client->getUsername() + "@" + client->getHostname();
 	std::string inviteMsg = prefix + " INVITE " + targetNick + " :" + channelName + "\r\n";
