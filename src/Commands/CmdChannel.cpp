@@ -52,7 +52,7 @@ void joinCommand(Server & server, Client * client, const Message & msg) {
 		if (i < keyList.size())
 			providedKey = keyList[i];
 
-		if (channelName.empty() || (channelName[0] != '#' && channelName[0] != '&')) {
+		if (channelName.empty() || channelName.length() > 50 || (channelName[0] != '#' && channelName[0] != '&')) {
 			server.sendToClient(client, "403 " + client->getNickname() + " " + channelName + " :No such channel\r\n");
 			continue; 
 		}
