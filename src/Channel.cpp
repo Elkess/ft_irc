@@ -1,6 +1,6 @@
 #include "../include/Channel.hpp"
 #include "../include/Server.hpp"
-# include <iostream>
+#include <iostream>
 #include <sstream>
 
 const std::map<int, Client*>& Channel::getMembers() const {
@@ -165,4 +165,8 @@ void	Channel::removeMember(int fd, Server& server) {
 		std::string modeMsg = ":ircserv MODE " + this->name + " +o " + nextInLine->second->getNickname() + "\r\n";
 		server.broadcastToChannel(*this, modeMsg);
 	}
+}
+
+void	Channel::addInvite(int fd) {
+	this->invited.insert(fd);
 }

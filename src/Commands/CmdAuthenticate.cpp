@@ -263,10 +263,10 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 
 	else if (cmd == "JOIN")
 		joinCommand(server, client, msg);
-	// else if (cmd == "INVITE")
-	// 	 inviteCommand(/*parameters*/);
+	else if (cmd == "INVITE")
+		inviteCommand(server, client, msg);
 	else if (cmd == "KICK")
-		 kickCommand(server, client, msg);
+		kickCommand(server, client, msg);
 	// else if (cmd == "QUIT")
 	// 	 quitCommand(/*parameters*/);
 	else if (cmd == "WHOIS")

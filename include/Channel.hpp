@@ -62,6 +62,7 @@ class	Channel
 		bool				isInviteOnly() const;
 		bool 				isInvited(int fd) const;
 		void				removeMember(int fd, Server& server);
+		void				addInvite(int fd);
 };
 
 #endif
