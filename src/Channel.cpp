@@ -40,7 +40,7 @@ const std::string Channel::getModes() const {
 		modes += 'k';
 	if (this->userLimit > 0)
 		modes += "l";
-	return modes;
+	return (modes);
 }
 
 void	Channel::setTopic(const std::string &topic) {
@@ -139,7 +139,7 @@ const std::string &	Channel::getKey() const {
 
 void	Channel::addMember(Client * client) {
 	if (!client)
-		return;
+		return ;
 	this->members[client->getFd()] = client;
 }
 

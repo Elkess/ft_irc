@@ -45,28 +45,27 @@ ft_irc/
 └── src/                    # Source code implementations
 │   ├── Channel.cpp         # Channel membership and operator rule logic
 │   ├── Client.cpp          # Client networking context and session properties
-│   ├── Main.cpp            # Entry point, arguments parsing, and signal management
+│   ├── main.cpp            # Entry point, arguments parsing, and signal management
 │   ├── Server.cpp          # Core socket configuration and non-blocking event-loop
 │   ├── Utils.cpp           # Tokenizing, sub-string matching, and text validation
 │   └── Commands/           # Modularized command processing engine
-│       ├── CmdAuthenticate.cpp # PASS, NICK, USER, CAP processing
-│       ├── CmdChannel.cpp      # JOIN, KICK, INVITE
-│       ├── CmdMessage.cpp       # PING
-│       ├── CmdPrivmsg.cpp
-│       ├── CmdMode.cpp
-│       └── CmdTopic.cpp
+│       ├── CmdAuthenticate.cpp # Authentication, registration, CAP negotiation, and command dispatch
+│       ├── CmdChannel.cpp      # JOIN and KICK command handling with channel membership management
+│       ├── CmdMessage.cpp      # PING command handling and PONG response generation
+│       ├── CmdPrivmsg.cpp      # PRIVMSG and WHOIS command handling for users and channels
+│       ├── CmdMode.cpp         # Channel MODE command parsing and mode flag management
+│       └── CmdTopic.cpp        # TOPIC command handling and channel topic broadcasting
 └── bot/
     ├── Makefile
-    ├── include/
-    │   ├── Bot.hpp
-    │   ├── IRCMessage.hpp
-    │   └── BotUtils.hpp
+    ├── include/            # Class definitions and headers for Bot part
+    │   ├── Bot.hpp         # IRC bot networking, authentication, and automated command replies
+    │   ├── IRCMessage.hpp  # Parsed IRC message fields for protocol command processing
+    │   └── BotUtils.hpp    # Helper declarations for parsing raw IRC messages
     │
     └── src/
-        ├── Main.cpp
-        ├── Bot.cpp
-        ├── IRCMessage.cpp
-        └── BotUtils.cpp
+        ├── main.cpp        # Bot startup, argument parsing, and server connection entry point
+        ├── Bot.cpp         # IRC bot connection, message processing, and automated command responses
+        └── BotUtils.cpp    # IRC message parsing implementation for bot communication
 ```
 ---
 

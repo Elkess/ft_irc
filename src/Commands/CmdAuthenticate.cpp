@@ -53,8 +53,8 @@ static void tryRegister(Server& server, Client* client)
 			" ircserv 1.0 o itkol\r\n");
 
 		server.sendToClient(client, ":ircserv 005 " + nick +
-			" CHANTYPES= PREFIX= CASEMAPPING=ascii " +
-			"NICKLEN=9 CHANNELLEN= TOPICLEN= :are supported" +
+			" CHANTYPES=#& PREFIX=(o)@ CASEMAPPING=ascii " +
+			"NICKLEN=9 CHANNELLEN=50 TOPICLEN=512 :are supported" +
 			" by this server\r\n");
 
 		sendMotd(server, client);
@@ -68,7 +68,7 @@ void capCommand(Server& server, Client* client, const Message& msg)
         server.sendToClient(client,
             ":ircserv 462 " + client->getNickname()
             + " :You may not reregister\r\n");
-        return;
+        return ;
     }
 
     if (msg.args.empty())
@@ -76,7 +76,7 @@ void capCommand(Server& server, Client* client, const Message& msg)
 		client->setCapNegotiating(true);
         server.sendToClient(client,
             ":ircserv CAP * LS :\r\n");
-        return;
+        return ;
     }
 
     if (msg.args[0] == "LS")
@@ -220,7 +220,6 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 	for (size_t i = 0; i < cmd.size(); i++)
 		cmd[i] = std::toupper(static_cast<unsigned char>(cmd[i]));
 
-	// CAP is always allowed (capability negotiation happens before auth)
 	if (cmd == "CAP")
 	{
 		capCommand(server, client, msg);
@@ -232,23 +231,28 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 		passCommand(server, client, msg);
 		return ;
 	}
+
 	if (cmd == "NICK")
 	{
 		nickCommand(server, client, msg);
 		return ;
 	}
+
 	if (cmd == "USER")
 	{
 		userCommand(server, client, msg);
 		return ;
 	}
+
 	if (cmd == "PING")
 	{
 		pingCommand(server, client, msg);
 		return ;
 	}
+
 	if (cmd == "PONG")
 		return ;
+
 	if (!client->isRegistered())
 	{
 		server.sendToClient(client, ":ircserv 451 " +
@@ -257,7 +261,6 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 		return ;
 	}
 
-	// Aessaber's section
 	else if (cmd == "JOIN")
 		joinCommand(server, client, msg);
 	// else if (cmd == "INVITE")
@@ -266,7 +269,6 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 		 kickCommand(server, client, msg);
 	// else if (cmd == "QUIT")
 	// 	 quitCommand(/*parameters*/);
-	// Melkess's section
 	else if (cmd == "WHOIS")
 		whoisCommand(server,  client, msg);
 	else if (cmd == "MODE")

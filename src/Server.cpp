@@ -4,7 +4,7 @@ Channel* Server::addChannel(const std::string& name)
 {
 	Channel *channel = new Channel(name);
 	channels[name] = channel;
-	return channel;
+	return (channel);
 }
 
 bool Server::signalReceived = false;
@@ -38,7 +38,6 @@ Server::~Server()
 
 void Server::initServer()
 {
-	// Create Socket
 	socketFd = socket(AF_INET, SOCK_STREAM, 0);
 	if (socketFd < 0)
 		throw std::runtime_error("Error: socke() failed.\n");

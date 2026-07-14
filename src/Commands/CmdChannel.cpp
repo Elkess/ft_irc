@@ -6,11 +6,11 @@ void joinCommand(Server & server, Client * client, const Message& msg)
 {
 	if (!client->isRegistered()) {
 		server.sendToClient(client, "451 :You have not registered\r\n");
-		return;  
+		return ;  
 	}
 	if (msg.args.empty()) {
 		server.sendToClient(client, "461 " + client->getNickname() + " JOIN :Not enough parameters\r\n");
-		return;
+		return ;
 	}
 	if (msg.args[0] == "0") {
 		std::map<std::string, Channel*>& allChannels = server.getChannels();
@@ -35,7 +35,7 @@ void joinCommand(Server & server, Client * client, const Message& msg)
 			}
 			it++;
 		}
-		return;
+		return ;
 	}
 		
 	std::vector<std::string> channelList = splitString(msg.args[0], ',');
@@ -116,7 +116,7 @@ void joinCommand(Server & server, Client * client, const Message& msg)
 // {
 // 	if (msg.args.empty()) {
 // 		server.sendToClient(client, "461 " + client->getNickname() + " PART :Not enough parameters\r\n");
-// 		return;
+// 		return ;
 // 	}
 
 // 	std::vector<std::string> channelList = splitString(msg.args[0], ',');
@@ -150,7 +150,7 @@ void kickCommand(Server &server, Client *client, const Message& msg)
 {
 	if (msg.args.size() < 2) {
 		server.sendToClient(client, "461 " + client->getNickname() + " KICK :Not enough parameters\r\n");
-		return;
+		return ;
 	}
 
 	std::string channelName = msg.args[0];
@@ -161,22 +161,22 @@ void kickCommand(Server &server, Client *client, const Message& msg)
 
 	if (!channel) {
 		server.sendToClient(client, "403 " + client->getNickname() + " " + channelName + " :No such channel\r\n");
-		return;
+		return ;
 	}
 
 	if (!channel->isMember(client->getFd())) {
 		server.sendToClient(client, "442 " + client->getNickname() + " " + channelName + " :You're not on that channel\r\n");
-		return;
+		return ;
 	}
 
 	if (!channel->isOperator(client->getFd())) {
 		server.sendToClient(client, "482 " + client->getNickname() + " " + channelName + " :You're not channel operator\r\n");
-		return;
+		return ;
 	}
 	Client* targetClient = findClientByNick(server.getClients(), targetNick);
 	if (!targetClient || !channel->isMember(targetClient->getFd())) {
 		server.sendToClient(client, "441 " + client->getNickname() + " " + targetNick + " " + channelName + " :They aren't on that channel\r\n");
-		return;
+		return ;
 	}
 
 	std::string prefix = ":" + client->getNickname() + "!" + client->getUsername() + "@" + client->getHostname();

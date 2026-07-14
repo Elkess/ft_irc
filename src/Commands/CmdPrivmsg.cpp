@@ -83,7 +83,7 @@ void	whoisCommand(Server& server, Client* client, const Message& msg) {
 	if (msg.args.empty())
 	{
 		server.sendToClient(client, ":ircserv 431 " + client->getNickname() + " :No nickname given\r\n");
-		return;
+		return ;
 	}
 
 	const std::string target_nick = msg.args[0];
@@ -92,7 +92,7 @@ void	whoisCommand(Server& server, Client* client, const Message& msg) {
 	if (!target)
 	{
 		server.sendToClient(client, ":ircserv 401 " + client->getNickname() + " " + target_nick + " :No such nick/channel\r\n");
-		return;
+		return ;
 	}
 
 	server.sendToClient(client, ":ircserv 311 " + client->getNickname() + " " + target->getNickname() + " " + target->getUsername() + " " + target->getHostname() + " * :" + target->getRealname() + "\r\n");

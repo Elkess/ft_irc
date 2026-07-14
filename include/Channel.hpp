@@ -12,18 +12,18 @@ class Server;
 class	Channel
 {
 	private:
-		std::string				name;// how users find and join the channel JOIN #name
-		std::string				topic; // The current channel description/message.
-		std::string				key; // A password required to join the channel.
-		size_t					userLimit; // Max users in the channel.
-		bool					inviteOnly; // If true → only invited users can join. (You cannot enter unless someone invites you)
-		bool					topicProtected; // Controls whether only operators can change the topic.
-		std::map<int, Client*>	members; // All users currently inside the channel.
-		std::map<int, Client*>	operators; // Users with special permissions inside the channel.
-		std::set<int>			invited; // users that can be members in InviteOnly channel.
-		time_t					creationTime; // channel creation time
-		std::string				topicSetter; // nick!user@host of who set the topic
-		time_t					topicTime; // when the topic was set
+		std::string				name;
+		std::string				topic;
+		std::string				key;
+		size_t					userLimit;
+		bool					inviteOnly;
+		bool					topicProtected;
+		std::map<int, Client*>	members;
+		std::map<int, Client*>	operators;
+		std::set<int>			invited;
+		time_t					creationTime;
+		std::string				topicSetter;
+		time_t					topicTime;
 
   public:
 		Channel(){};

@@ -89,7 +89,7 @@ class Server
 		const std::string&					getPassword() const;
 		std::map<int, Client*>&				getClients();
 		std::map<std::string, Channel*>&	getChannels();
-		const std::vector<std::string>&			getSupportedCaps() const;
+		const std::vector<std::string>&		getSupportedCaps() const;
 
 		// Signal Handling
 		static void	signalHandler(int signum);

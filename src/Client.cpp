@@ -148,7 +148,7 @@ bool Client::isValidNickname(const std::string& nick) const
 
 bool Client::isCapNegotiating() const
 {
-	return capNegotiating;
+	return (capNegotiating);
 }
 
 bool Client::hasCapability(const std::string& cap) const
@@ -156,7 +156,7 @@ bool Client::hasCapability(const std::string& cap) const
 	for (size_t i = 0; i < capabilities.size(); i++)
 	{
 		if (capabilities[i] == cap)
-			return true;
+			return (true);
 	}
-	return false;
+	return (false);
 }
