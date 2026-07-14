@@ -170,9 +170,10 @@ USER guest 0 * :realname
 ## Resources and AI Disclosure
 
 ### Academic and Technical References
-*   **RFC 1459 / RFC 2812:** The official specifications of the Internet Relay Chat Protocol.
-*   **Beej's Guide to Network Programming:** A cornerstone tutorial on Unix sockets and multiplexing APIs.
-*   **Modern C++ Reference (cppreference.com):** Guidelines on standard containers, memory management, and stream formatting in C++ 98.
+* **RFC 1459 / RFC 2812:** The official specifications of the Internet Relay Chat (IRC) protocol.
+* **Modern IRC Client Protocol Documentation (modern.ircdocs.horse):** A modern reference for IRC protocol behavior, numeric replies, capability negotiation, and client/server interoperability.
+* **Beej's Guide to Network Programming:** A cornerstone tutorial on Unix sockets, TCP/IP networking, and multiplexing APIs.
+* **Modern C++ Reference (cppreference.com):** Comprehensive reference for C++98 language features, the Standard Library, containers, memory management, and stream formatting.
 
 ### AI Usage Disclosure
 In accordance with the pedagogical guidelines of the 42 Network, Artificial Intelligence was utilized strictly as a conceptual, architectural, and educational assistant. No code was generated or directly copied into this repository. AI support was limited to:
