@@ -1,9 +1,10 @@
 #include "../../include/Commands.hpp"
 #include "../../include/Server.hpp"
 #include "../../include/Channel.hpp"
+#include "../../include/Client.hpp"
+#include <string>
 
-void joinCommand(Server & server, Client * client, const Message& msg)
-{
+void joinCommand(Server & server, Client * client, const Message & msg) {
 	if (!client->isRegistered()) {
 		server.sendToClient(client, "451 :You have not registered\r\n");
 		return;  
@@ -13,7 +14,7 @@ void joinCommand(Server & server, Client * client, const Message& msg)
 		return;
 	}
 	if (msg.args[0] == "0") {
-		std::map<std::string, Channel*>& allChannels = server.getChannels();
+		std::map<std::string, Channel*> & allChannels = server.getChannels();
 		std::map<std::string, Channel*>::iterator it = allChannels.begin();
 		
 		while (it != allChannels.end()) {
@@ -51,12 +52,12 @@ void joinCommand(Server & server, Client * client, const Message& msg)
 		if (i < keyList.size())
 			providedKey = keyList[i];
 
-		if (channelName.empty() || (channelName[0] != '#' && channelName[0] != '&')) {
+		if (channelName.empty() || channelName.length() > 50 || (channelName[0] != '#' && channelName[0] != '&')) {
 			server.sendToClient(client, "403 " + client->getNickname() + " " + channelName + " :No such channel\r\n");
 			continue; 
 		}
 
-		std::map<std::string, Channel*>& channels = server.getChannels();
+		std::map<std::string, Channel*> & channels = server.getChannels();
 		std::map<std::string, Channel*>::iterator it = channels.find(channelName);
 		Channel* targetChannel;
 
@@ -112,42 +113,7 @@ void joinCommand(Server & server, Client * client, const Message& msg)
 	}
 }
 
-// void partCommand(Server &server, Client *client, const Message& msg)
-// {
-// 	if (msg.args.empty()) {
-// 		server.sendToClient(client, "461 " + client->getNickname() + " PART :Not enough parameters\r\n");
-// 		return;
-// 	}
-
-// 	std::vector<std::string> channelList = splitString(msg.args[0], ',');
-// 	std::string reason = (msg.args.size() > 1) ? msg.args[1] : "Leaving";
-
-// 	for (size_t i = 0; i < channelList.size(); ++i) {
-// 		std::string channelName = channelList[i];
-// 		Channel* channel = server.getChannel(channelName);
-
-// 		if (!channel) {
-// 			server.sendToClient(client, "403 " + client->getNickname() + " " + channelName + " :No such channel\r\n");
-// 			continue;
-// 		}
-// 		if (!channel->isMember(client->getFd())) {
-// 			server.sendToClient(client, "442 " + client->getNickname() + " " + channelName + " :You're not on that channel\r\n");
-// 			continue;
-// 		}
-
-// 		std::string prefix = ":" + client->getNickname() + "!" + client->getUsername() + "@" + client->getHostname();
-// 		std::string partMsg = prefix + " PART " + channelName + " :" + reason + "\r\n";
-// 		server.broadcastToChannel(*channel, partMsg);
-// 		channel->removeMember(client->getFd(), server);
-// 		if (channel->getMembers().empty()) {
-// 			server.getChannels().erase(channelName);
-// 			delete channel;
-// 		}
-// 	}
-// }
-
-void kickCommand(Server &server, Client *client, const Message& msg)
-{
+void kickCommand(Server & server, Client * client, const Message & msg) {
 	if (msg.args.size() < 2) {
 		server.sendToClient(client, "461 " + client->getNickname() + " KICK :Not enough parameters\r\n");
 		return;
@@ -173,6 +139,7 @@ void kickCommand(Server &server, Client *client, const Message& msg)
 		server.sendToClient(client, "482 " + client->getNickname() + " " + channelName + " :You're not channel operator\r\n");
 		return;
 	}
+
 	Client* targetClient = findClientByNick(server.getClients(), targetNick);
 	if (!targetClient || !channel->isMember(targetClient->getFd())) {
 		server.sendToClient(client, "441 " + client->getNickname() + " " + targetNick + " " + channelName + " :They aren't on that channel\r\n");
@@ -189,4 +156,82 @@ void kickCommand(Server &server, Client *client, const Message& msg)
 		server.getChannels().erase(channelName);
 		delete channel;
 	}
+}
+
+void	inviteCommand(Server & server, Client * client, const Message & msg) {
+	if (msg.args.size() < 2) {
+		server.sendToClient(client, "461 " + client->getNickname() + " INVITE :Not enough parameters\r\n");
+		return;
+	}
+
+	std::string targetNick = msg.args[0];
+	std::string channelName = msg.args[1];
+	Client* targetClient = findClientByNick(server.getClients(), targetNick);
+
+	if (!targetClient) {
+		server.sendToClient(client, "401 " + client->getNickname() + " " + targetNick + " :No such nick/channel\r\n");
+		return;
+	}
+
+	Channel * channel = server.getChannel(channelName);
+	if (!channel) {
+		server.sendToClient(client, "403 " + client->getNickname() + " " + channelName + " :No such channel\r\n");
+		return;
+	}
+
+	if (!channel->isMember(client->getFd())) {
+		server.sendToClient(client, "442 " + client->getNickname() + " " + channelName + " :You're not on that channel\r\n");
+		return;
+	}
+
+	if (channel->isMember(targetClient->getFd())) {
+		server.sendToClient(client, "443 " + client->getNickname() + " " + targetNick + " " + channelName + " :is already on channel\r\n");
+		return;
+	}
+
+	if (channel->isInviteOnly() && !channel->isOperator(client->getFd())) {
+		server.sendToClient(client, "482 " + client->getNickname() + " " + channelName + " :You're not channel operator\r\n");
+		return;
+	}
+
+	channel->addInvite(targetClient->getFd());
+
+	server.sendToClient(client, ":" + client->getNickname() + "!" + client->getUsername() + "@" + client->getHostname() + " INVITE " + targetNick + " :" + channelName + "\r\n");
+
+	std::string prefix = ":" + client->getNickname() + "!" + client->getUsername() + "@" + client->getHostname();
+	std::string inviteMsg = prefix + " INVITE " + targetNick + " :" + channelName + "\r\n";
+	server.sendToClient(targetClient, inviteMsg);
+}
+
+void quitCommand(Server &server, Client *client, const Message& msg)
+{
+	std::string reason = "Client Quit";
+	if (!msg.args.empty()) {
+		reason = msg.args[0];
+	}
+
+	std::string prefix = ":" + client->getNickname() + "!" + client->getUsername() + "@" + client->getHostname();
+	std::string quitMsg = prefix + " QUIT :" + reason + "\r\n";
+
+	std::map<std::string, Channel*>& allChannels = server.getChannels();
+	std::map<std::string, Channel*>::iterator it = allChannels.begin();
+	
+	while (it != allChannels.end()) {
+		Channel* currentChannel = it->second;
+
+		if (currentChannel->isMember(client->getFd())) {
+			server.broadcastToChannel(*currentChannel, quitMsg);
+			currentChannel->removeMember(client->getFd(), server);
+
+			if (currentChannel->getMembers().empty()) {
+				delete currentChannel;
+				allChannels.erase(it++);
+				continue; 
+			}
+		}
+		++it;
+	}
+
+	server.sendToClient(client, "ERROR :Closing Link (" + client->getNickname() + ")[QUIT: " + reason + "]\r\n");
+	server.disconnectClient(client->getFd());
 }
