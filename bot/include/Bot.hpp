@@ -1,8 +1,11 @@
 #ifndef BOT_HPP
 # define BOT_HPP
 
+# include <ctime>
 # include <string>
 # include <sstream>
+# include <cstdlib>
+# include <cstring>
 # include <unistd.h>
 # include <iostream>
 # include <arpa/inet.h>
