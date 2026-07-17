@@ -84,6 +84,11 @@ class Server
 
 		// Utility Functions
 		bool	nicknameExists(const std::string& nick);
+		bool	hasSupportedCapability(const std::string& cap) const;
+		bool	addSupportedCapability(const std::string& cap);
+		bool	removeSupportedCapability(const std::string& cap);
+		void	advertiseCapNew(const std::vector<std::string>& caps);
+		void	advertiseCapDel(const std::vector<std::string>& caps);
 
 		// Getters
 		const std::string&					getPassword() const;

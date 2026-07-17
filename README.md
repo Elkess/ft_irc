@@ -49,7 +49,7 @@ ft_irc/
 │   ├── Server.cpp          # Core socket configuration and non-blocking event-loop
 │   ├── Utils.cpp           # Tokenizing, sub-string matching, and text validation
 │   └── Commands/           # Modularized command processing engine
-│       ├── CmdAuthenticate.cpp # Authentication, registration, CAP negotiation, and command dispatch
+│       ├── CmdAuthenticate.cpp # Authentication, registration handshake, CAP negotiation, and command dispatch
 │       ├── CmdChannel.cpp      # JOIN and KICK command handling with channel membership management
 │       ├── CmdMessage.cpp      # PING command handling and PONG response generation
 │       ├── CmdPrivmsg.cpp      # PRIVMSG and WHOIS command handling for users and channels
@@ -62,7 +62,7 @@ ft_irc/
     │   ├── IRCMessage.hpp  # Parsed IRC message fields for protocol command processing
     │   └── BotUtils.hpp    # Helper declarations for parsing raw IRC messages
     │
-    └── src/
+    └── src/                # Bot Source Code
         ├── main.cpp        # Bot startup, argument parsing, and server connection entry point
         ├── Bot.cpp         # IRC bot connection, message processing, and automated command responses
         └── BotUtils.cpp    # IRC message parsing implementation for bot communication
@@ -73,7 +73,7 @@ ft_irc/
 
 This project was built collaboratively, with the development duties divided into distinct operational branches:
 
-- **Core Infrastructure (noaziki)**: Responsible for the core server architecture, bot implementation, connection authentication, and processing standard network handshake commands including `PASS`, `USER`, `NICK`, `CAP`, and `PING`.
+- **Core Infrastructure (noaziki)**: Responsible for the core server architecture, bot implementation, client authentication, and handling the IRC connection lifecycle, including registration commands (`PASS`, `NICK`, `USER`), capability negotiation (`CAP`), and connection maintenance (`PING`/`PONG`).
 
 - **Channel Management (aessaber)**: Designed the state machine for channel interaction and structured command logic for users joining and exiting rooms, including `JOIN`, `INVITE`, `KICK`, and `QUIT` operations.
 
@@ -86,7 +86,12 @@ This project was built collaboratively, with the development duties divided into
 ### Mandatory Part
 Our implementation includes all standard IRC requirements to support a fully interactive chat environment:
 
-*   **Capabilities and Handshake Negotiation:** Full support for the `CAP` negotiation sequence (`CAP LS`, `CAP REQ`, and `CAP END`) to ensure perfect compatibility with modern graphical IRC clients.
+*   **Capabilities and Handshake Negotiation:** Implements the IRC capability negotiation framework to improve compatibility with modern IRC clients. The server supports capability discovery (`CAP LS`), enabled capability listing (`CAP LIST`), capability requests and acknowledgements (`CAP REQ`, `CAP ACK`, `CAP NAK`), capability removal (`CAP CLEAR`), and negotiation completion (`CAP END`). The infrastructure also includes support for server-side capability updates through `CAP NEW` and `CAP DEL`.
+
+    *   Currently advertised capability:
+        *   `multi-prefix`: Supported through the CAP negotiation layer.
+
+    *   **Implementation Note:** The server currently exposes only the operator channel prefix (`@`). Therefore, `multi-prefix` does not change the visible user prefix output yet, as no additional prefix levels (such as voice or half-operator modes) are implemented.
 *   **Active Connection Verification:** Handles `PING` commands to respond with standard `PONG` payloads, maintaining clean connections and detecting half-open or hung client connections.
 *   **Connection and User Registration:** Handles the standard client handshake sequence via `PASS` (server password verification), `NICK` (setting a unique nickname), and `USER` (specifying username and realname details) to establish a valid session.
 *   **Channel Operations:**
@@ -142,7 +147,7 @@ Example:
 ```
 
 ### Connecting with a Client
-You can test the server using standard terminal tools like nc or dedicated IRC clients (such as HexChat, Irssi, or AdiIRC).
+You can test the server using tools such as `nc` or an IRC client like `KVIrc`.
 
 #### Testing Packet Aggregation (with netcat)
 To verify that the server correctly reconstructs partial commands sent over a low-bandwidth or fragmented stream, run:

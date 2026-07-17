@@ -31,8 +31,7 @@ void Bot::connectToServer()
 	if (connect(
 		_socketFd,
 		(sockaddr*)&addr,
-		sizeof(addr)
-	) < 0)
+		sizeof(addr)) < 0)
 	{
 		throw std::runtime_error("connect failed");
 	}

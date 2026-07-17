@@ -6,7 +6,8 @@ Client::Client()
 	  hostname(""), realname(""),
 	  buffer(""), authenticated(false),
 	  registered(false),
-	  capNegotiating(false)
+	  capNegotiating(false),
+	  capVersion(0)
 {}
 
 Client::Client(int _fd)
@@ -15,7 +16,8 @@ Client::Client(int _fd)
 	  hostname(""), realname(""),
 	  buffer(""), authenticated(false),
 	  registered(false),
-	  capNegotiating(false)
+	  capNegotiating(false),
+	  capVersion(0)
 {}
 
 Client::~Client()
@@ -101,9 +103,24 @@ void Client::setCapNegotiating(bool value)
 	capNegotiating = value;
 }
 
-void Client::addCapability(const std::string& cap)
+void Client::setCapVersion(unsigned int version)
 {
-	capabilities.push_back(cap);
+	capVersion = version;
+}
+
+bool Client::addCapability(const std::string& cap)
+{
+	return (capabilities.insert(cap).second);
+}
+
+bool Client::removeCapability(const std::string& cap)
+{
+	return (capabilities.erase(cap) > 0);
+}
+
+void Client::clearCapabilities()
+{
+	capabilities.clear();
 }
 
 void Client::appendBuffer(const std::string& data)
@@ -153,10 +170,15 @@ bool Client::isCapNegotiating() const
 
 bool Client::hasCapability(const std::string& cap) const
 {
-	for (size_t i = 0; i < capabilities.size(); i++)
-	{
-		if (capabilities[i] == cap)
-			return (true);
-	}
-	return (false);
+	return (capabilities.find(cap) != capabilities.end());
+}
+
+unsigned int Client::getCapVersion() const
+{
+	return (capVersion);
+}
+
+std::vector<std::string> Client::getCapabilities() const
+{
+	return (std::vector<std::string>(capabilities.begin(), capabilities.end()));
 }

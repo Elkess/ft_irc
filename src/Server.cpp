@@ -1,5 +1,18 @@
 #include "../include/Server.hpp"
 
+static std::string joinCaps(const std::vector<std::string>& caps)
+{
+	std::string joined;
+
+	for (size_t i = 0; i < caps.size(); ++i)
+	{
+		if (i != 0)
+			joined += " ";
+		joined += caps[i];
+	}
+	return (joined);
+}
+
 Channel* Server::addChannel(const std::string& name)
 {
 	Channel *channel = new Channel(name);
@@ -316,4 +329,82 @@ void Server::sendToClient(Client* client, const std::string& msg)
 bool Server::nicknameExists(const std::string& nick)
 {
 	return (findClientByNick(this->clients, nick) != NULL);
+}
+
+bool Server::hasSupportedCapability(const std::string& cap) const
+{
+	for (size_t i = 0; i < supportedCaps.size(); ++i)
+	{
+		if (supportedCaps[i] == cap)
+			return (true);
+	}
+	return (false);
+}
+
+bool Server::addSupportedCapability(const std::string& cap)
+{
+	if (hasSupportedCapability(cap))
+		return (false);
+	supportedCaps.push_back(cap);
+	std::vector<std::string> changes;
+	changes.push_back(cap);
+	advertiseCapNew(changes);
+	return (true);
+}
+
+bool Server::removeSupportedCapability(const std::string& cap)
+{
+	for (std::vector<std::string>::iterator it = supportedCaps.begin();
+		it != supportedCaps.end(); ++it)
+	{
+		if (*it != cap)
+			continue;
+		supportedCaps.erase(it);
+		std::vector<std::string> changes;
+		changes.push_back(cap);
+		advertiseCapDel(changes);
+		for (std::map<int, Client*>::iterator clientIt = clients.begin();
+			clientIt != clients.end(); ++clientIt)
+		{
+			clientIt->second->removeCapability(cap);
+		}
+		return (true);
+	}
+	return (false);
+}
+
+void Server::advertiseCapNew(const std::vector<std::string>& caps)
+{
+	if (caps.empty())
+		return ;
+
+	const std::string list = joinCaps(caps);
+	for (std::map<int, Client*>::iterator it = clients.begin();
+		it != clients.end(); ++it)
+	{
+		Client* client = it->second;
+		if (!client)
+			continue;
+		if (!client->isCapNegotiating() && client->getCapVersion() < 302)
+			continue;
+		sendToClient(client, ":ircserv CAP * NEW :" + list + "\r\n");
+	}
+}
+
+void Server::advertiseCapDel(const std::vector<std::string>& caps)
+{
+	if (caps.empty())
+		return ;
+
+	const std::string list = joinCaps(caps);
+	for (std::map<int, Client*>::iterator it = clients.begin();
+		it != clients.end(); ++it)
+	{
+		Client* client = it->second;
+		if (!client)
+			continue;
+		if (!client->isCapNegotiating() && client->getCapVersion() < 302)
+			continue;
+		sendToClient(client, ":ircserv CAP * DEL :" + list + "\r\n");
+	}
 }
