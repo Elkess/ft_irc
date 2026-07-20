@@ -163,6 +163,11 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 		userCommand(server, client, msg);
 		return ;
 	}
+	if (cmd == "QUIT")
+	{
+		quitCommand(server, client, msg);
+		return ;
+	}
 	if (cmd == "PING")
 	{
 		pingCommand(server, client, msg);
@@ -182,8 +187,6 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 		inviteCommand(server, client, msg);
 	else if (cmd == "KICK")
 		kickCommand(server, client, msg);
-	// else if (cmd == "QUIT")
-	// 	 quitCommand(/*parameters*/);
 	// Melkess's section
 	else if (cmd == "MODE")
 		modeCommand(server, *client, msg);

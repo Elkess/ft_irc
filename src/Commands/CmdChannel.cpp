@@ -236,5 +236,6 @@ void quitCommand(Server &server, Client *client, const Message& msg)
 	}
 
 	server.sendToClient(client, "ERROR :Closing Link (" + client->getNickname() + ")[QUIT: " + reason + "]\r\n");
+	std::cout << "Client disconnected (FD: " << client->getFd() << ", Nick: " << client->getNickname() << ")\n";
 	server.removeClient(client->getFd());
 }
