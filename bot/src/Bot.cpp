@@ -18,7 +18,7 @@ void Bot::connectToServer()
 	_socketFd = socket(AF_INET, SOCK_STREAM, 0);
 
 	if (_socketFd < 0)
-		throw std::runtime_error("socket failed");
+		throw std::runtime_error("Error: socket() failed.\n");
 
 	sockaddr_in addr;
 
@@ -33,7 +33,7 @@ void Bot::connectToServer()
 		(sockaddr*)&addr,
 		sizeof(addr)) < 0)
 	{
-		throw std::runtime_error("connect failed");
+		throw std::runtime_error("Error: connect() failed.\n");
 	}
 }
 

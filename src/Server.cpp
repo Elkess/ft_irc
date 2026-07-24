@@ -155,7 +155,7 @@ void Server::runServer()
 			{
 				if (fd == socketFd)
 				{
-					std::cerr << "Fatal: listening socket failure\n";
+					std::cout << "Fatal: listening socket failure\n";
 					signalReceived = true;
 					return ;
 				}
@@ -181,7 +181,7 @@ void Server::acceptNewClient()
 
 	if (client_socket_fd < 0)
 	{
-		std::cerr << "Error: accept() failed.\n";
+		std::cout << "Error: accept() failed.\n";
 		return ;
 	}
 

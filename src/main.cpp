@@ -7,7 +7,7 @@ int main(int ac, char **av)
 {
 	if (ac != 3)
 	{
-		std::cerr << "Usage: ./ircserv <port> <password>\n";
+		std::cout << "Usage: ./ircserv <port> <password>\n";
 		return (1);
 	}
 
@@ -17,23 +17,21 @@ int main(int ac, char **av)
 
 	if (errno != 0 || *endptr != '\0')
 	{
-		std::cerr << "Error: invalid port (not a number)\n";
+		std::cout << "Error: invalid port (not a number)\n";
 		return (1);
 	}
 	if (port_l < 1 || port_l > 65535)
 	{
-		std::cerr << "Error: port must be between 1 and 65535\n";
+		std::cout << "Error: port must be between 1 and 65535.\n";
 		return (1);
 	}
-
-	std::srand(time(NULL));
 
 	int port = static_cast<int>(port_l);
 	std::string password = av[2];
 
 	if (password.empty())
 	{
-		std::cerr << "Error: password cannot be empty\n";
+		std::cout << "Error: password cannot be empty.\n";
 		return (1);
 	}
 
@@ -42,7 +40,7 @@ int main(int ac, char **av)
 		server.initServer();
 	}
 	catch (const std::runtime_error& e) {
-		std::cerr << "Caught exception: " << e.what();
+		std::cout << "Caught exception: " << e.what();
 	}
 	return (0);
 }

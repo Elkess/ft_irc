@@ -424,8 +424,8 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 		inviteCommand(server, client, msg);
 	else if (cmd == "KICK")
 		kickCommand(server, client, msg);
-	// else if (cmd == "QUIT")
-	// 	 quitCommand(/*parameters*/);
+	else if (cmd == "QUIT")
+		 quitCommand(server, client, msg);
 	else if (cmd == "WHOIS")
 		whoisCommand(server,  client, msg);
 	else if (cmd == "MODE")
