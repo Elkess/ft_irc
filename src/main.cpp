@@ -40,7 +40,7 @@ int main(int ac, char **av)
 		server.initServer();
 	}
 	catch (const std::runtime_error& e) {
-		std::cout << "Caught exception: " << e.what();
+		std::cout << e.what();
 	}
 	return (0);
 }

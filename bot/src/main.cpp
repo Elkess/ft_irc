@@ -43,12 +43,12 @@ int main(int ac, char **av)
 
 	try {
 		bot.connectToServer();
+		bot.authenticate();
+		bot.run();
 	}
-	catch (const std::runtime_error& e) {
-		std::cout << "Caught exception: " << e.what();
+	catch (const std::exception& e) {
+		std::cout << e.what();
 	}
-	bot.authenticate();
-	bot.run();
 
 	return (0);
 }

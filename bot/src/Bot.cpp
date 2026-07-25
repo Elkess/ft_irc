@@ -98,12 +98,14 @@ void Bot::run()
 void Bot::handleLine(const std::string& line)
 {
 	IRCMessage msg = parseIRCMessage(line);
+
+	if (msg.command == "464")
+		throw std::logic_error("Authentication failed: Password incorrect.\n");
+
 	handleMessage(msg);	
 }
 
-void Bot::handleMessage(
-	const IRCMessage& msg
-)
+void Bot::handleMessage(const IRCMessage& msg)
 {
 	if (msg.command == "PING")
 		handlePing(msg);
@@ -132,6 +134,15 @@ void Bot::handlePrivmsg(const IRCMessage& msg)
 	std::string target = msg.args[0];
 
 	std::string reply = generateReply(msg.trailing);
+
+	if (target == _nickname)
+	{
+		size_t ex = msg.prefix.find('!');
+		if (ex != std::string::npos)
+			target = msg.prefix.substr(0, ex);
+		else;
+			target = msg.prefix;
+	}
 
 	if (reply.empty())
 		return ;
