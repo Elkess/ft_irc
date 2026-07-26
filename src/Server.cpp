@@ -75,7 +75,7 @@ void Server::configureSocket()
 	if (fcntl(socketFd, F_SETFL, O_NONBLOCK) == -1)
 	{
 		close(socketFd);
-		throw std::runtime_error("Error: fcntl() failed.");
+		throw std::runtime_error("Error: fcntl() failed.\n");
 	}
 }
 
@@ -101,7 +101,7 @@ void Server::listenSocket()
 	if (listen(socketFd, SOMAXCONN) < 0)
 	{
 		close(socketFd);
-		throw std::runtime_error("Error: listen() failed");
+		throw std::runtime_error("Error: listen() failed.\n");
 	}
 
 	struct pollfd pollfd;
@@ -128,7 +128,7 @@ void Server::runServer()
 		{
 			if (signalReceived)
 				break;
-			throw std::runtime_error("Error: poll() failed.");
+			throw std::runtime_error("Error: poll() failed.\n");
 		}
 
 		for (size_t i = 0; i < pollfds.size(); )
@@ -188,7 +188,7 @@ void Server::acceptNewClient()
 	if (fcntl(client_socket_fd, F_SETFL, O_NONBLOCK) == -1)
 	{
 		close(client_socket_fd);
-		throw std::runtime_error("Error: fcntl() failed.");
+		throw std::runtime_error("Error: fcntl() failed.\n");
 	}
 
 	clients[client_socket_fd] = new Client(client_socket_fd);

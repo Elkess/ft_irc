@@ -8,6 +8,7 @@
 # include <cstring>
 # include <unistd.h>
 # include <iostream>
+# include <algorithm>
 # include <arpa/inet.h>
 # include <sys/socket.h>
 # include <netinet/in.h>
@@ -27,6 +28,8 @@ class Bot
 		std::string	_username;
 
 		std::string	_buffer;
+
+		std::time_t _startTime;
 
 	public:
 
@@ -49,15 +52,18 @@ class Bot
 
 		void	sendRaw(const std::string& msg);
 
-		std::string	generateReply(const std::string& msg);
+		std::string	generateReply(const std::string& msg, std::string prefix);
 
+		std::string getHelp() const;
 		std::string getTime() const;
 		std::string getDate() const;
-		std::string getHelp() const;
+		std::string getUptime() const;
+		std::string getWhoami(std::string prefix) const;
 		std::string getJoke() const;
 		std::string getQuote() const;
 		std::string getFortune() const;
-		std::string getStatus() const;
+		std::string getRandomItem(std::vector<std::string>& items,
+									size_t& index) const;
 };
 
 #endif

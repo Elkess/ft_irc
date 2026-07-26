@@ -57,7 +57,7 @@ void	Server::handleChannelPrivmsg(Client &sender, const std::string &target, con
 	}
 
 	const std::string	privmsg = ":" + sender.getNickname() + "!" + sender.getUsername()
-								+ "@" + sender.getHostname() + " PRIVMSG " + target + ":"
+								+ "@" + sender.getHostname() + " PRIVMSG " + target + " :"
 								+ message + "\r\n";
 
 	channel->broadcast(*this, privmsg, sender);

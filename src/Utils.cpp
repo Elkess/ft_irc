@@ -16,8 +16,8 @@ Client*	findClientByNick(const std::map<int, Client*> &clients, const std::strin
 	for (std::map<int, Client*>::const_iterator it = clients.begin();
 		it != clients.end(); ++it)
 	{
-		if (it->second
-			&& it->second->getNickname() == toLowerCase(nick))
+		if (it->second &&
+			toLowerCase(it->second->getNickname()) == toLowerCase(nick))
 			return (it->second);
 	}
 	return (NULL);
