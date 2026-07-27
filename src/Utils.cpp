@@ -1,12 +1,23 @@
 #include "../include/Utils.hpp"
 
-Client*	findClientByNick(std::map<int, Client*> clients, const std::string& nick)
+std::string	toLowerCase(const std::string s)
 {
-	for (std::map<int, Client*>::iterator it = clients.begin();
+	const size_t	len = s.length();
+	std::string		lower_s;
+
+	for (size_t i = 0; i < len; i++)
+		lower_s += std::tolower(s[i]);
+
+	return (lower_s);
+}
+
+Client*	findClientByNick(const std::map<int, Client*> &clients, const std::string& nick)
+{
+	for (std::map<int, Client*>::const_iterator it = clients.begin();
 		it != clients.end(); ++it)
 	{
-		if (it->second
-			&& it->second->getNickname() == nick)
+		if (it->second &&
+			toLowerCase(it->second->getNickname()) == toLowerCase(nick))
 			return (it->second);
 	}
 	return (NULL);
@@ -42,8 +53,12 @@ Message parseMessage(const std::string& line)
 			msg.args.push_back(token);
 	}
 
+	msg.hasTrailing = false;
 	if (pos != std::string::npos)
+	{
 		msg.trailing = line.substr(pos + 1);
+		msg.hasTrailing = true;
+	}
 
 	return (msg);
 }

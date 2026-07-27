@@ -1,20 +1,37 @@
 #include "../include/Server.hpp"
 
+static std::string joinCaps(const std::vector<std::string>& caps)
+{
+	std::string joined;
+
+	for (size_t i = 0; i < caps.size(); ++i)
+	{
+		if (i != 0)
+			joined += " ";
+		joined += caps[i];
+	}
+	return (joined);
+}
+
 Channel* Server::addChannel(const std::string& name)
 {
-    Channel *channel = new Channel(name);
-    channels[name] = channel;
-    return channel;
+	Channel *channel = new Channel(name);
+	channels[name] = channel;
+	return (channel);
 }
 
 bool Server::signalReceived = false;
 
 Server::Server() : socketFd(-1)
-{}
+{
+	supportedCaps.push_back("multi-prefix");
+}
 
 Server::Server(int port, const std::string& password)
 		: socketFd(-1), port(port), password(password)
-{}
+{
+	supportedCaps.push_back("multi-prefix");
+}
 
 Server::~Server()
 {
@@ -34,7 +51,6 @@ Server::~Server()
 
 void Server::initServer()
 {
-	// Create Socket
 	socketFd = socket(AF_INET, SOCK_STREAM, 0);
 	if (socketFd < 0)
 		throw std::runtime_error("Error: socke() failed.\n");
@@ -59,7 +75,7 @@ void Server::configureSocket()
 	if (fcntl(socketFd, F_SETFL, O_NONBLOCK) == -1)
 	{
 		close(socketFd);
-		throw std::runtime_error("Error: fcntl() failed.");
+		throw std::runtime_error("Error: fcntl() failed.\n");
 	}
 }
 
@@ -85,7 +101,7 @@ void Server::listenSocket()
 	if (listen(socketFd, SOMAXCONN) < 0)
 	{
 		close(socketFd);
-		throw std::runtime_error("Error: listen() failed");
+		throw std::runtime_error("Error: listen() failed.\n");
 	}
 
 	struct pollfd pollfd;
@@ -103,8 +119,8 @@ void Server::runServer()
 	{
 		if (pollfds.empty())
 		{
-    		usleep(1000);
-    		continue;
+			usleep(1000);
+			continue;
 		}
 
 		int ret = poll(pollfds.data(), pollfds.size(), -1);
@@ -112,7 +128,7 @@ void Server::runServer()
 		{
 			if (signalReceived)
 				break;
-			throw std::runtime_error("Error: poll() failed.");
+			throw std::runtime_error("Error: poll() failed.\n");
 		}
 
 		for (size_t i = 0; i < pollfds.size(); )
@@ -139,7 +155,7 @@ void Server::runServer()
 			{
 				if (fd == socketFd)
 				{
-					std::cerr << "Fatal: listening socket failure\n";
+					std::cout << "Fatal: listening socket failure\n";
 					signalReceived = true;
 					return ;
 				}
@@ -165,17 +181,14 @@ void Server::acceptNewClient()
 
 	if (client_socket_fd < 0)
 	{
-		if (errno == EAGAIN || errno == EWOULDBLOCK)
-			return ;
-
-		std::cerr << "Error: accept() failed.\n";
+		std::cout << "Error: accept() failed.\n";
 		return ;
 	}
 
 	if (fcntl(client_socket_fd, F_SETFL, O_NONBLOCK) == -1)
 	{
 		close(client_socket_fd);
-		throw std::runtime_error("Error: fcntl() failed.");
+		throw std::runtime_error("Error: fcntl() failed.\n");
 	}
 
 	clients[client_socket_fd] = new Client(client_socket_fd);
@@ -205,9 +218,6 @@ void Server::receiveData(int _fd)
 
 	if (bytes < 0)
 	{
-		if (errno == EAGAIN || errno == EWOULDBLOCK)
-			return ;
-
 		removeClient(_fd);
 		return ;
 	}
@@ -279,9 +289,14 @@ std::map<int, Client*>& Server::getClients()
 	return (clients);
 }
 
-std::map<std::string, Channel*>& Server::getChannels() // DON'T PUSH
+std::map<std::string, Channel*>& Server::getChannels()
 {
 	return (this->channels);
+}
+
+const std::vector<std::string>& Server::getSupportedCaps() const
+{
+	return (supportedCaps);
 }
 
 void Server::sendToClient(Client* client, const std::string& msg)
@@ -305,17 +320,6 @@ void Server::sendToClient(Client* client, const std::string& msg)
 
 		if (sent == -1)
 		{
-			if (errno == EINTR)
-				continue;
-
-			if (errno == EAGAIN || errno == EWOULDBLOCK)
-			{
-				std::cerr
-					<< "Warning: send buffer full for fd "
-					<< fd << "\n";
-				return ;
-			}
-
 			removeClient(fd);
 			return ;
 		}
@@ -325,4 +329,82 @@ void Server::sendToClient(Client* client, const std::string& msg)
 bool Server::nicknameExists(const std::string& nick)
 {
 	return (findClientByNick(this->clients, nick) != NULL);
+}
+
+bool Server::hasSupportedCapability(const std::string& cap) const
+{
+	for (size_t i = 0; i < supportedCaps.size(); ++i)
+	{
+		if (supportedCaps[i] == cap)
+			return (true);
+	}
+	return (false);
+}
+
+bool Server::addSupportedCapability(const std::string& cap)
+{
+	if (hasSupportedCapability(cap))
+		return (false);
+	supportedCaps.push_back(cap);
+	std::vector<std::string> changes;
+	changes.push_back(cap);
+	advertiseCapNew(changes);
+	return (true);
+}
+
+bool Server::removeSupportedCapability(const std::string& cap)
+{
+	for (std::vector<std::string>::iterator it = supportedCaps.begin();
+		it != supportedCaps.end(); ++it)
+	{
+		if (*it != cap)
+			continue;
+		supportedCaps.erase(it);
+		std::vector<std::string> changes;
+		changes.push_back(cap);
+		advertiseCapDel(changes);
+		for (std::map<int, Client*>::iterator clientIt = clients.begin();
+			clientIt != clients.end(); ++clientIt)
+		{
+			clientIt->second->removeCapability(cap);
+		}
+		return (true);
+	}
+	return (false);
+}
+
+void Server::advertiseCapNew(const std::vector<std::string>& caps)
+{
+	if (caps.empty())
+		return ;
+
+	const std::string list = joinCaps(caps);
+	for (std::map<int, Client*>::iterator it = clients.begin();
+		it != clients.end(); ++it)
+	{
+		Client* client = it->second;
+		if (!client)
+			continue;
+		if (!client->isCapNegotiating() && client->getCapVersion() < 302)
+			continue;
+		sendToClient(client, ":ircserv CAP * NEW :" + list + "\r\n");
+	}
+}
+
+void Server::advertiseCapDel(const std::vector<std::string>& caps)
+{
+	if (caps.empty())
+		return ;
+
+	const std::string list = joinCaps(caps);
+	for (std::map<int, Client*>::iterator it = clients.begin();
+		it != clients.end(); ++it)
+	{
+		Client* client = it->second;
+		if (!client)
+			continue;
+		if (!client->isCapNegotiating() && client->getCapVersion() < 302)
+			continue;
+		sendToClient(client, ":ircserv CAP * DEL :" + list + "\r\n");
+	}
 }

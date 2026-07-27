@@ -1,20 +1,20 @@
 #include "../include/Channel.hpp"
 #include "../include/Server.hpp"
-# include <iostream>
+#include <iostream>
 #include <sstream>
 
-const std::map<int, Client*>&	Channel::getMembers() const {
+const std::map<int, Client*>& Channel::getMembers() const {
 	return members;
 }
 
 const std::string	Channel::getInfos(int fd) const {
 	std::ostringstream	oss;
-	std::string         nick = "";
+	std::string			nick;
 
-    std::map<int, Client*>::const_iterator it = members.find(fd);
-    if (it != members.end() && it->second) {
-        nick = it->second->getNickname();
-    }
+	std::map<int, Client*>::const_iterator it = members.find(fd);
+	if (it != members.end() && it->second) {
+		nick = it->second->getNickname();
+	}
 
 	oss << ":ircserv 324 "
 		<< nick << " "
@@ -40,11 +40,16 @@ const std::string Channel::getModes() const {
 		modes += 'k';
 	if (this->userLimit > 0)
 		modes += "l";
-	return modes;
+	return (modes);
 }
 
 void	Channel::setTopic(const std::string &topic) {
 	this->topic = topic;
+	if (topic.empty())
+	{
+		this->topicSetter.clear();
+		this->topicTime = 0;
+	}
 }
 
 const std::string	Channel::getTopic() const {
@@ -82,19 +87,14 @@ const std::string	Channel::getName() const {
 }
 
 bool Channel::isMember(int fd) const {
-	return (members.find(fd) != members.end());
+	return (this->members.find(fd) != this->members.end());
 }
 
 bool Channel::isOperator(int fd) const {
-	std::map<int, Client*>::const_iterator it = operators.find(fd);
-
-	if (it != operators.end())
-		return true;
-	return false;
+	return (this->operators.find(fd) != this->operators.end());
 }
 
-void	Channel::broadcast(Server &server, const std::string& message, Client &client)
-{
+void	Channel::broadcast(Server &server, const std::string& message, Client &client) {
 	std::map<int, Client*>::iterator it = this->members.begin();
 	for (; it != this->members.end(); it++)
 	{
@@ -106,23 +106,67 @@ void	Channel::broadcast(Server &server, const std::string& message, Client &clie
 	}
 }
 
-void	Channel::setTopicProtected(bool enable)
-{
+void	Channel::setTopicProtected(bool enable) {
 	this->topicProtected = enable;
 }
 
-void	Channel::setinviteOnly(bool enable){
+void	Channel::setinviteOnly(bool enable) {
 	this->inviteOnly = enable;
 }
 
-// Abdo's mess
+void	Channel::setTopicSetter(const std::string &setter) {
+	this->topicSetter = setter;
+}
+
+void	Channel::setTopicTime(time_t t) {
+	this->topicTime = t;
+}
+
+const std::string&	Channel::getTopicSetter() const {
+	return (this->topicSetter);
+}
+
+std::string	Channel::getTopicTime() const {
+	std::stringstream ss;
+	ss << this->topicTime;
+	std::string str = ss.str();
+	return (str);
+}
 
 const std::string &	Channel::getKey() const {
-	return this->key;
+	return (this->key);
 }
 
 void	Channel::addMember(Client * client) {
 	if (!client)
-		return;
+		return ;
 	this->members[client->getFd()] = client;
+}
+
+bool	Channel::isInviteOnly() const {
+	return (this->inviteOnly);
+}
+
+bool	Channel::isInvited(int fd) const {
+	return (this->invited.find(fd) != this->invited.end());
+}
+
+void	Channel::removeMember(int fd, Server& server) {
+	if (this->members.find(fd) != this->members.end()) {
+		this->members.erase(fd);
+	}
+	if (this->operators.find(fd) != this->operators.end()) {
+		this->operators.erase(fd);
+	}
+	if (!this->members.empty() && this->operators.empty()) {
+		std::map<int, Client*>::iterator nextInLine = this->members.begin();
+		this->addOperator(nextInLine->first);
+
+		std::string modeMsg = ":ircserv MODE " + this->name + " +o " + nextInLine->second->getNickname() + "\r\n";
+		server.broadcastToChannel(*this, modeMsg);
+	}
+}
+
+void	Channel::addInvite(int fd) {
+	this->invited.insert(fd);
 }
