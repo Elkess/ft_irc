@@ -12,7 +12,7 @@ IRCMessage parseIRCMessage(const std::string& line)
 		pos = line.find(' ');
 
 		if (pos == std::string::npos)
-			return msg;
+			return (msg);
 
 		msg.prefix = line.substr(1, pos - 1);
 		pos++;
@@ -24,7 +24,7 @@ IRCMessage parseIRCMessage(const std::string& line)
 	if (cmdEnd == std::string::npos)
 	{
 		msg.command = line.substr(pos);
-		return msg;
+		return (msg);
 	}
 
 	msg.command = line.substr(pos, cmdEnd - pos);

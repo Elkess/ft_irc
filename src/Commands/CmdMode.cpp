@@ -81,10 +81,10 @@ void	modeCommand(Server &server, Client& client, const Message& msg) {
 
 bool	needsParam(char mode, char sign) {
 	if (mode == 'o' || mode == 'k')
-		return true; 
+		return (true); 
 	if (mode == 'l' && sign == '+')
-		return true;
-	return false;
+		return (true);
+	return (false);
 }
 
 void	applyMode(Server &server, Client &client, Channel& channel, char sign, char mode, const std::string& param)
@@ -142,7 +142,7 @@ void	modeO(Server &server, Client &client, Channel& channel, bool enable, const 
 	if (!channel.isMember(fd_target))
 	{
 		server.sendToClient(&client, ":ircserv 441 " + client.getNickname() + " " + nick + " " + channel.getName() + " :They aren't on that channel\r\n");
-		return;
+		return ;
 	}
 
 	if (enable)

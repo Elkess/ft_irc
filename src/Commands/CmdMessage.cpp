@@ -13,7 +13,7 @@ void pingCommand(Server& server, Client* client, const Message& msg)
     		nick = client->getNickname();
 		server.sendToClient(client,
 			":ircserv 461 " + nick + " PING :Not enough parameters\r\n");
-		return;
+		return ;
 	}
 
 	std::string token;

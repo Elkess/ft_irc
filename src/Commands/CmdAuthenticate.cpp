@@ -53,74 +53,231 @@ static void tryRegister(Server& server, Client* client)
 			" ircserv 1.0 o itkol\r\n");
 
 		server.sendToClient(client, ":ircserv 005 " + nick +
-			" CHANTYPES= PREFIX= CASEMAPPING=ascii " +
-			"NICKLEN=9 CHANNELLEN= TOPICLEN= :are supported" +
+			" CHANTYPES=#& PREFIX=(o)@ CASEMAPPING=ascii " +
+			"NICKLEN=9 CHANNELLEN=50 TOPICLEN=512 :are supported" +
 			" by this server\r\n");
 
 		sendMotd(server, client);
 	}
 }
 
+static std::string joinCaps(const std::vector<std::string>& caps)
+{
+	std::string joined;
+
+	for (size_t i = 0; i < caps.size(); ++i)
+	{
+		if (i != 0)
+			joined += " ";
+		joined += caps[i];
+	}
+	return (joined);
+}
+
+static void sendCapReply(Server& server, Client* client,
+	const std::string& subcommand, const std::vector<std::string>& caps,
+	bool allowMultiline)
+{
+	if (caps.empty())
+	{
+		server.sendToClient(client, ":ircserv CAP * " + subcommand + " :\r\n");
+		return ;
+	}
+
+	if (!allowMultiline)
+	{
+		server.sendToClient(client, ":ircserv CAP * " + subcommand + " :" +
+			joinCaps(caps) + "\r\n");
+		return ;
+	}
+
+	std::vector<std::string> lines;
+	std::string current;
+	for (size_t i = 0; i < caps.size(); ++i)
+	{
+		const std::string token = caps[i];
+		const std::string candidate = current.empty() ? token : current + " " + token;
+		if (candidate.size() > 350 && !current.empty())
+		{
+			lines.push_back(current);
+			current = token;
+		}
+		else
+			current = candidate;
+	}
+	if (!current.empty())
+		lines.push_back(current);
+
+	for (size_t i = 0; i < lines.size(); ++i)
+	{
+		const bool hasMore = (i + 1 < lines.size());
+		if (hasMore)
+			server.sendToClient(client, ":ircserv CAP * " + subcommand +
+				" * :" + lines[i] + "\r\n");
+		else
+			server.sendToClient(client, ":ircserv CAP * " + subcommand +
+				" :" + lines[i] + "\r\n");
+	}
+}
+
+static void sendInvalidCapSubcommand(Server& server, Client* client,
+	const std::string& subcommand)
+{
+	const std::string nick = client->getNickname().empty() ? "*" : client->getNickname();
+	server.sendToClient(client, ":ircserv 410 " + nick + " " + subcommand +
+		" :Invalid CAP subcommand\r\n");
+}
+
+static unsigned int parseCapVersion(const Message& msg)
+{
+	std::string value;
+
+	if (msg.args.size() > 1)
+		value = msg.args[1];
+	else if (msg.hasTrailing)
+		value = msg.trailing;
+	if (value.empty())
+		return (0);
+	for (size_t i = 0; i < value.size(); ++i)
+	{
+		if (!std::isdigit(static_cast<unsigned char>(value[i])))
+			return (0);
+	}
+	std::istringstream iss(value);
+	unsigned int parsed = 0;
+	iss >> parsed;
+	return (parsed);
+}
+
+static std::vector<std::string> parseCapTokens(const Message& msg, size_t startArg)
+{
+	std::string raw;
+
+	if (msg.hasTrailing)
+		raw = msg.trailing;
+	else
+	{
+		for (size_t i = startArg; i < msg.args.size(); ++i)
+		{
+			if (!raw.empty())
+				raw += " ";
+			raw += msg.args[i];
+		}
+	}
+
+	std::vector<std::string> tokens;
+	std::stringstream ss(raw);
+	std::string token;
+	while (std::getline(ss, token, ' '))
+	{
+		if (!token.empty())
+			tokens.push_back(token);
+	}
+	return (tokens);
+}
+
 void capCommand(Server& server, Client* client, const Message& msg)
 {
+	std::string subcommand;
+
 	if (client->isRegistered())
     {
         server.sendToClient(client,
             ":ircserv 462 " + client->getNickname()
             + " :You may not reregister\r\n");
-        return;
+        return ;
     }
 
-    if (msg.args.empty())
-    {
-		client->setCapNegotiating(true);
-        server.sendToClient(client,
-            ":ircserv CAP * LS :\r\n");
-        return;
-    }
-
-    if (msg.args[0] == "LS")
-    {
-        client->setCapNegotiating(true);
-
-        std::string caps;
-
-        for (size_t i = 0; i < server.getSupportedCaps().size(); i++)
-        {
-            if (i != 0)
-                caps += " ";
-
-            caps += server.getSupportedCaps()[i];
-        }
-
-        server.sendToClient(client,
-            ":ircserv CAP * LS :" + caps + "\r\n");
-    }
-
-    else if (msg.args[0] == "REQ")
-    {
-        if (msg.trailing == "multi-prefix")
-        {
-            client->addCapability("multi-prefix");
-
-            server.sendToClient(client,
-                ":ircserv CAP * ACK :multi-prefix\r\n");
-        }
-        else
-        {
-            server.sendToClient(client,
-                ":ircserv CAP * NAK :" + msg.trailing + "\r\n");
-        }
-    }
-
-    else if (msg.args[0] == "END")
+	if (!msg.args.empty())
 	{
-    	if (client->isCapNegotiating())
-    	{
-    	    client->setCapNegotiating(false);
-    	    tryRegister(server, client);
-    	}
+		subcommand = msg.args[0];
+		for (size_t i = 0; i < subcommand.size(); ++i)
+			subcommand[i] = std::toupper(static_cast<unsigned char>(subcommand[i]));
 	}
+
+	if (msg.args.empty() || subcommand == "LS")
+	{
+		client->setCapNegotiating(true);
+		const unsigned int requestedVersion = parseCapVersion(msg);
+		if (requestedVersion > client->getCapVersion())
+			client->setCapVersion(requestedVersion);
+		sendCapReply(server, client, "LS", server.getSupportedCaps(),
+			client->getCapVersion() >= 302);
+		return ;
+	}
+
+	if (subcommand == "LIST")
+	{
+		sendCapReply(server, client, "LIST", client->getCapabilities(),
+			client->getCapVersion() >= 302);
+		return ;
+	}
+
+	if (subcommand == "REQ")
+	{
+		std::vector<std::string> tokens = parseCapTokens(msg, 1);
+		if (tokens.empty())
+		{
+			server.sendToClient(client, ":ircserv 461 CAP REQ :Not enough parameters\r\n");
+			return ;
+		}
+
+		std::vector<std::string> toEnable;
+		std::vector<std::string> toDisable;
+		for (size_t i = 0; i < tokens.size(); ++i)
+		{
+			const std::string& token = tokens[i];
+			bool disable = (token[0] == '-');
+			std::string cap = disable ? token.substr(1) : token;
+			if (cap.empty() || !server.hasSupportedCapability(cap))
+			{
+				sendCapReply(server, client, "NAK", tokens,
+					client->getCapVersion() >= 302);
+				return ;
+			}
+			if (disable)
+				toDisable.push_back(cap);
+			else
+				toEnable.push_back(cap);
+		}
+
+		for (size_t i = 0; i < toEnable.size(); ++i)
+			client->addCapability(toEnable[i]);
+		for (size_t i = 0; i < toDisable.size(); ++i)
+			client->removeCapability(toDisable[i]);
+
+		sendCapReply(server, client, "ACK", tokens,
+			client->getCapVersion() >= 302);
+		return ;
+	}
+
+	if (subcommand == "CLEAR")
+	{
+		std::vector<std::string> enabled = client->getCapabilities();
+		std::vector<std::string> removed;
+		for (size_t i = 0; i < enabled.size(); ++i)
+			removed.push_back("-" + enabled[i]);
+		client->clearCapabilities();
+		sendCapReply(server, client, "ACK", removed,
+			client->getCapVersion() >= 302);
+		return ;
+	}
+
+	if (subcommand == "END")
+	{
+		client->setCapNegotiating(false);
+		tryRegister(server, client);
+		return ;
+	}
+
+	if (subcommand == "ACK" || subcommand == "NAK"
+		|| subcommand == "NEW" || subcommand == "DEL")
+	{
+		sendInvalidCapSubcommand(server, client, subcommand);
+		return ;
+	}
+
+	sendInvalidCapSubcommand(server, client, subcommand);
 }
 
 void passCommand(Server& server, Client* client, const Message& msg)
@@ -220,7 +377,6 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 	for (size_t i = 0; i < cmd.size(); i++)
 		cmd[i] = std::toupper(static_cast<unsigned char>(cmd[i]));
 
-	// CAP is always allowed (capability negotiation happens before auth)
 	if (cmd == "CAP")
 	{
 		capCommand(server, client, msg);
@@ -232,23 +388,28 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 		passCommand(server, client, msg);
 		return ;
 	}
+
 	if (cmd == "NICK")
 	{
 		nickCommand(server, client, msg);
 		return ;
 	}
+
 	if (cmd == "USER")
 	{
 		userCommand(server, client, msg);
 		return ;
 	}
+
 	if (cmd == "PING")
 	{
 		pingCommand(server, client, msg);
 		return ;
 	}
+
 	if (cmd == "PONG")
 		return ;
+
 	if (!client->isRegistered())
 	{
 		server.sendToClient(client, ":ircserv 451 " +
@@ -257,16 +418,14 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 		return ;
 	}
 
-	// Aessaber's section
 	else if (cmd == "JOIN")
 		joinCommand(server, client, msg);
 	else if (cmd == "INVITE")
 		inviteCommand(server, client, msg);
 	else if (cmd == "KICK")
 		kickCommand(server, client, msg);
-	// else if (cmd == "QUIT")
-	// 	 quitCommand(/*parameters*/);
-	// Melkess's section
+	else if (cmd == "QUIT")
+		 quitCommand(server, client, msg);
 	else if (cmd == "WHOIS")
 		whoisCommand(server,  client, msg);
 	else if (cmd == "MODE")
@@ -279,4 +438,3 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 	else
 		server.sendToClient(client, ":ircserv 421 " + cmd + " :Unknown command\r\n");
 }
-

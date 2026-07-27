@@ -84,12 +84,17 @@ class Server
 
 		// Utility Functions
 		bool	nicknameExists(const std::string& nick);
+		bool	hasSupportedCapability(const std::string& cap) const;
+		bool	addSupportedCapability(const std::string& cap);
+		bool	removeSupportedCapability(const std::string& cap);
+		void	advertiseCapNew(const std::vector<std::string>& caps);
+		void	advertiseCapDel(const std::vector<std::string>& caps);
 
 		// Getters
 		const std::string&					getPassword() const;
 		std::map<int, Client*>&				getClients();
 		std::map<std::string, Channel*>&	getChannels();
-		const std::vector<std::string>&			getSupportedCaps() const;
+		const std::vector<std::string>&		getSupportedCaps() const;
 
 		// Signal Handling
 		static void	signalHandler(int signum);

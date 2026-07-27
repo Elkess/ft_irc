@@ -4,6 +4,7 @@
 # include <string>
 # include <cctype>
 # include <vector>
+# include <set>
 # include <sys/socket.h>
 
 class Client
@@ -18,7 +19,8 @@ class Client
 		bool						authenticated;
 		bool						registered;
     	bool 						capNegotiating;
-    	std::vector<std::string>	capabilities;
+    	unsigned int				capVersion;
+    	std::set<std::string>		capabilities;
 
 	public:
 		Client();
@@ -42,7 +44,10 @@ class Client
 		void	setAuthenticated(bool value);
 		void	setRegistered(bool value);
 		void	setCapNegotiating(bool value);
-		void	addCapability(const std::string& cap);
+		void	setCapVersion(unsigned int version);
+		bool	addCapability(const std::string& cap);
+		bool	removeCapability(const std::string& cap);
+		void	clearCapabilities();
 
 		void	appendBuffer(const std::string& data);
 		void	clearBuffer();
@@ -54,6 +59,8 @@ class Client
 		bool 	isValidNickname(const std::string& nick) const;
 		bool	isCapNegotiating() const;
 		bool	hasCapability(const std::string& cap) const;
+		unsigned int				getCapVersion() const;
+		std::vector<std::string>	getCapabilities() const;
 };
 
 

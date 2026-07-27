@@ -11,7 +11,7 @@ void	topicCommand(Server &server, Client &client, const Message &msg)
 	if (msg.args.empty())
 	{
 		server.sendToClient(&client, ":ircserv 461 " + nick + " TOPIC :Not enough parameters\r\n");
-		return;
+		return ;
 	}
 
 	const std::string	channel_name = msg.args[0];
@@ -19,20 +19,20 @@ void	topicCommand(Server &server, Client &client, const Message &msg)
 	if (channel_name.empty() || (channel_name[0] != '#' && channel_name[0] != '&'))
 	{
 		server.sendToClient(&client, ":ircserv 403 " + nick + " " + channel_name + " :No such channel\r\n");
-		return;
+		return ;
 	}
 
 	Channel *channel = server.getChannel(channel_name);
 	if (!channel)
 	{
 		server.sendToClient(&client, ":ircserv 403 " + nick + " " + channel_name + " :No such channel\r\n");
-		return;
+		return ;
 	}
 
 	if (!channel->isMember(fd_client))
 	{
 		server.sendToClient(&client, ":ircserv 442 " + nick + " " + channel_name + " :You're not on that channel\r\n");
-		return;
+		return ;
 	}
 
 	if (!msg.hasTrailing && msg.args.size() == 1)
@@ -45,13 +45,13 @@ void	topicCommand(Server &server, Client &client, const Message &msg)
 			server.sendToClient(&client, ":ircserv 333 " + nick + " " + channel_name + " "
 				+ channel->getTopicSetter() + " " + channel->getTopicTime() + "\r\n");
 		}
-		return;
+		return ;
 	}
 
 	if (channel->isTopicProtected() && !channel->isOperator(fd_client))
 	{
 		server.sendToClient(&client, ":ircserv 482 " + nick + " " + channel_name + " :You're not channel operator\r\n");
-		return;
+		return ;
 	}
 
 	if (msg.trailing.length() > MAX_TOPIC_LENGTH)
