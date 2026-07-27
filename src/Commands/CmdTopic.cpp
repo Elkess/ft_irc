@@ -56,7 +56,7 @@ void	topicCommand(Server &server, Client &client, const Message &msg)
 
 	if (msg.trailing.length() > MAX_TOPIC_LENGTH)
 	{
-		msg.trailing = msg.trailing.substr(0, MAX_TOPIC_LENGTH);
+		channel->setTopic(msg.trailing.substr(0, MAX_TOPIC_LENGTH));
 		return;
 	}
 	channel->setTopic(msg.trailing);
