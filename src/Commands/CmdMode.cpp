@@ -29,7 +29,7 @@ void	modeCommand(Server &server, Client& client, const Message& msg) {
 
 	if ( channel_name[0] != '#' && channel_name[0] != '&' )
 	{
-		server.sendToClient(&client, ":ircserv 476 " + client.getNickname() + " " + channel_name +  " :Bad Channel Mask");
+		server.sendToClient(&client, ":ircserv 476 " + client.getNickname() + " " + channel_name +  " :Bad Channel Mask\r\n");
 		return ;
 	}
 
@@ -54,7 +54,7 @@ void	modeCommand(Server &server, Client& client, const Message& msg) {
 	}
 
 	const std::string	modes_string = msg.args[1];
-	if (modes_string[0] != '+' || modes_string[0] != '-')
+	if (modes_string[0] != '+' && modes_string[0] != '-')
 	{
 		server.sendToClient(&client, ":ircserv 461 " + client.getNickname() + " MODE :Not enough parameters\r\n");
 		return ;
@@ -71,7 +71,7 @@ void	modeCommand(Server &server, Client& client, const Message& msg) {
 		}
 
 		std::string	param;
-		if (msg.args.size() > 2 + index)// #chann -i+lk keeey
+		if (msg.args.size() > 2 + index)
 			param = msg.args[2+index];
 		applyMode(server, client, *channel, sign, m, param);
 		if ( needsParam(m, sign) )
@@ -80,9 +80,9 @@ void	modeCommand(Server &server, Client& client, const Message& msg) {
 }
 
 bool	needsParam(char mode, char sign) {
-	if (mode == 'o' || mode == 'k')
+	if (mode == 'o')
 		return (true); 
-	if (mode == 'l' && sign == '+')
+	if ((mode == 'l' && sign == '+') || (mode == 'k'  && sign == '+'))
 		return (true);
 	return (false);
 }
@@ -107,7 +107,7 @@ void	applyMode(Server &server, Client &client, Channel& channel, char sign, char
 			modeL(server, client, channel, (sign == '+'), param);
 			break;
 		default:
-			server.sendToClient(&client, ":ircserv 472 " + client.getNickname() + " " + mode + " :is unk#3nown mode char to me\r\n");
+			server.sendToClient(&client, ":ircserv 472 " + client.getNickname() + " " + mode + " :is unknown mode char to me\r\n");
 			break;
 	}
 }
