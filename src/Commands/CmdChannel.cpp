@@ -5,10 +5,6 @@
 #include <string>
 
 void joinCommand(Server & server, Client * client, const Message & msg) {
-	if (!client->isRegistered()) {
-		server.sendToClient(client, ":ircserv 451 :You have not registered\r\n");
-		return ;  
-	}
 	if (msg.args.empty()) {
 		server.sendToClient(client, ":ircserv 461 " + client->getNickname() + " JOIN :Not enough parameters\r\n");
 		return ;

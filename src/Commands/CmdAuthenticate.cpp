@@ -54,7 +54,7 @@ static void tryRegister(Server& server, Client* client)
 
 		server.sendToClient(client, ":ircserv 005 " + nick +
 			" CHANTYPES=#& PREFIX=(o)@ CASEMAPPING=ascii " +
-			"NICKLEN=9 CHANNELLEN=50 TOPICLEN=512 :are supported" +
+			"NICKLEN=9 CHANNELLEN=50 TOPICLEN=307 :are supported" +
 			" by this server\r\n");
 
 		sendMotd(server, client);

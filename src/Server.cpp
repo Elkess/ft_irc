@@ -307,6 +307,11 @@ void Server::sendToClient(Client* client, const std::string& msg)
 	size_t totalSent = 0;
 	size_t len = msg.size();
 	int fd = client->getFd();
+	if (msg.length() > 512)
+	{
+		sendToClient(client, ":ircserv 417 " + client->getNickname() + " :Input line was too long\r\n");
+		return ;
+	}
 
 	while (totalSent < len)
 	{
