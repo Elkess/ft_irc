@@ -31,9 +31,21 @@ static void sendMotd(Server& server, Client *client)
 
 static void tryRegister(Server& server, Client* client)
 {
-	if (!client->isRegistered() && client->canRegister()
-    	&& !client->isCapNegotiating())
+	if (!client->isRegistered()
+		&& !client->isCapNegotiating()
+		&& !client->getPasswordAttempt().empty()
+		&& !client->getNickname().empty()
+		&& !client->getUsername().empty())
 	{
+		if (client->getPasswordAttempt() != server.getPassword())
+		{
+			server.sendToClient(client, ":ircserv 464 " + 
+			(client->getNickname().empty() ? "*" : client->getNickname()) +
+			" :Password incorrect\r\n");
+			return ;
+		}
+
+		client->setAuthenticated(true);
 		client->setRegistered(true);
 
 		const std::string& nick = client->getNickname();
@@ -41,7 +53,7 @@ static void tryRegister(Server& server, Client* client)
 		server.sendToClient(client, ":ircserv 001 " + nick +
 			" :Welcome to the IRC Network " + nick + 
 			"!" + client->getUsername() + "@" +
-			client->getHostname() + "\r\n");
+			client->getIpAddress() + "\r\n");
 
 		server.sendToClient(client, ":ircserv 002 " + nick +
 			" :Your host is ircserv, running version 1.0\r\n");
@@ -294,18 +306,9 @@ void passCommand(Server& server, Client* client, const Message& msg)
 		return ;
 	}
 
-	if (client->isAuthenticated())
-		return ;
+	const std::string attempt = msg.args.empty() ? msg.trailing : msg.args[0];
 
-	const std::string& attempt = msg.args.empty() ? msg.trailing : msg.args[0];
-
-	if (attempt == server.getPassword())
-	{
-		client->setAuthenticated(true);
-		std::cout << "[PASS] Client authenticated\n";
-	}
-	else
-		server.sendToClient(client, ":ircserv 464 :Password incorrect\r\n");
+	client->setPasswordAttempt(attempt);
 
 	tryRegister(server, client);
 }
@@ -340,9 +343,7 @@ void nickCommand(Server& server, Client* client, const Message& msg)
 	std::cout << "[NICK] " << (oldNick.empty() ? "(none)" : oldNick) << " -> " << nick << "\n";
 
 	if (client->isRegistered())
-		server.sendToClient(client, ":" + oldNick + "!" +
-			client->getUsername() + "@" + client->getHostname() +
-			" NICK :" + nick + "\r\n");
+		server.broadcastNickChange(client, oldNick, nick);
 
 	tryRegister(server, client);
 }

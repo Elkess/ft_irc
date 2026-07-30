@@ -61,6 +61,7 @@ void Server::initServer()
 
 	signal(SIGINT, Server::signalHandler);
 	signal(SIGQUIT, Server::signalHandler);
+	signal(SIGPIPE, SIG_IGN);
 	runServer();
 }
 
@@ -192,6 +193,13 @@ void Server::acceptNewClient()
 	}
 
 	clients[client_socket_fd] = new Client(client_socket_fd);
+
+	char ip[INET_ADDRSTRLEN];
+
+	inet_ntop(AF_INET, &(clientAddr.sin_addr), ip,
+				INET_ADDRSTRLEN);
+
+	clients[client_socket_fd]->setIpAddress(ip);
 
 	std::cout << "New client connected: "
 			  << client_socket_fd << std::endl;
@@ -411,5 +419,40 @@ void Server::advertiseCapDel(const std::vector<std::string>& caps)
 		if (!client->isCapNegotiating() && client->getCapVersion() < 302)
 			continue;
 		sendToClient(client, ":ircserv CAP * DEL :" + list + "\r\n");
+	}
+}
+
+void Server::broadcastNickChange(Client* client,
+	const std::string& oldNick,
+	const std::string& newNick)
+{
+	std::string message = ":" + oldNick + "!" +
+		client->getUsername() + "@" +
+		client->getHostname() +
+		" NICK :" + newNick + "\r\n";
+
+	std::set<Client*> recipients;
+
+	for (std::map<std::string, Channel*>::iterator it = channels.begin();
+		 it != channels.end(); ++it)
+	{
+		Channel* channel = it->second;
+
+		if (channel->isMember(client->getFd()))
+		{
+			const std::map<int, Client*>& members = channel->getMembers();
+
+			for (std::map<int, Client*>::const_iterator it = members.begin();
+	 			it != members.end(); ++it)
+			{
+				recipients.insert(it->second);
+			}
+		}
+	}
+
+	for (std::set<Client*>::iterator it = recipients.begin();
+		 it != recipients.end(); ++it)
+	{
+		sendToClient(*it, message);
 	}
 }

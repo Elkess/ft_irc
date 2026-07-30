@@ -182,3 +182,23 @@ std::vector<std::string> Client::getCapabilities() const
 {
 	return (std::vector<std::string>(capabilities.begin(), capabilities.end()));
 }
+
+void Client::setPasswordAttempt(const std::string& pass)
+{
+	passwordAttempt = pass;
+}
+
+const std::string& Client::getPasswordAttempt() const
+{
+	return passwordAttempt;
+}
+
+void Client::setIpAddress(const std::string& ip)
+{
+	ipAddress = ip;
+}
+
+const std::string& Client::getIpAddress() const
+{
+	return (ipAddress);
+}
