@@ -89,6 +89,11 @@ bool	needsParam(char mode, char sign) {
 
 void	applyMode(Server &server, Client &client, Channel& channel, char sign, char mode, const std::string& param)
 {
+	if (!channel.isOperator(client.getFd()))
+	{
+		server.sendToClient(&client, ":ircserv 482 " + client.getNickname() + " " + channel.getName() + " :You're not channel operator\r\n");
+		return ;
+	}
 	switch (mode)
 	{
 		case 'i':
