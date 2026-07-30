@@ -11,10 +11,10 @@ const std::string	Channel::getInfos(int fd) const {
 	std::ostringstream	oss;
 	std::string			nick;
 
-    std::map<int, Client*>::const_iterator it = members.find(fd);
-    if (it != members.end() && it->second) {
-        nick = it->second->getNickname();
-    }
+	std::map<int, Client*>::const_iterator it = members.find(fd);
+	if (it != members.end() && it->second) {
+		nick = it->second->getNickname();
+	}
 
 	oss << ":ircserv 324 "
 		<< nick << " "
@@ -40,11 +40,16 @@ const std::string Channel::getModes() const {
 		modes += 'k';
 	if (this->userLimit > 0)
 		modes += "l";
-	return modes;
+	return (modes);
 }
 
 void	Channel::setTopic(const std::string &topic) {
 	this->topic = topic;
+	if (topic.empty())
+	{
+		this->topicSetter.clear();
+		this->topicTime = 0;
+	}
 }
 
 const std::string	Channel::getTopic() const {
@@ -89,8 +94,7 @@ bool Channel::isOperator(int fd) const {
 	return (this->operators.find(fd) != this->operators.end());
 }
 
-void	Channel::broadcast(Server &server, const std::string& message, Client &client)
-{
+void	Channel::broadcast(Server &server, const std::string& message, Client &client) {
 	std::map<int, Client*>::iterator it = this->members.begin();
 	for (; it != this->members.end(); it++)
 	{
@@ -102,16 +106,32 @@ void	Channel::broadcast(Server &server, const std::string& message, Client &clie
 	}
 }
 
-void	Channel::setTopicProtected(bool enable)
-{
+void	Channel::setTopicProtected(bool enable) {
 	this->topicProtected = enable;
 }
 
-void	Channel::setinviteOnly(bool enable){
+void	Channel::setinviteOnly(bool enable) {
 	this->inviteOnly = enable;
 }
 
-// Abdo's mess
+void	Channel::setTopicSetter(const std::string &setter) {
+	this->topicSetter = setter;
+}
+
+void	Channel::setTopicTime(time_t t) {
+	this->topicTime = t;
+}
+
+const std::string&	Channel::getTopicSetter() const {
+	return (this->topicSetter);
+}
+
+std::string	Channel::getTopicTime() const {
+	std::stringstream ss;
+	ss << this->topicTime;
+	std::string str = ss.str();
+	return (str);
+}
 
 const std::string &	Channel::getKey() const {
 	return (this->key);
@@ -119,7 +139,7 @@ const std::string &	Channel::getKey() const {
 
 void	Channel::addMember(Client * client) {
 	if (!client)
-		return;
+		return ;
 	this->members[client->getFd()] = client;
 }
 
