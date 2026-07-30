@@ -434,6 +434,7 @@ void executeCommand(Server& server, Client* client, const Message& msg)
 		topicCommand(server, *client, msg);
 	else if (cmd == "PRIVMSG")
 		server.handlePrivmsg(*client, msg);
+	
 	else
 		server.sendToClient(client, ":ircserv 421 " + cmd + " :Unknown command\r\n");
 }

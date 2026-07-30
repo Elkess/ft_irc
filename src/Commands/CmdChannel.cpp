@@ -8,6 +8,8 @@ void joinCommand(Server & server, Client * client, const Message & msg) {
 	if (msg.args.empty()) {
 		server.sendToClient(client, ":ircserv 461 " + client->getNickname() + " JOIN :Not enough parameters\r\n");
 		return ;
+		server.sendToClient(client, ":ircserv 461 " + client->getNickname() + " JOIN :Not enough parameters\r\n");
+		return ;
 	}
 	if (msg.args[0] == "0") {
 		std::map<std::string, Channel*> & allChannels = server.getChannels();
@@ -33,6 +35,7 @@ void joinCommand(Server & server, Client * client, const Message & msg) {
 			it++;
 		}
 		return ;
+		return ;
 	}
 		
 	std::vector<std::string> channelList = splitString(msg.args[0], ',');
@@ -49,6 +52,7 @@ void joinCommand(Server & server, Client * client, const Message & msg) {
 			providedKey = keyList[i];
 
 		if (channelName.empty() || channelName.length() > 50 || (channelName[0] != '#' && channelName[0] != '&')) {
+			server.sendToClient(client, ":ircserv 403 " + client->getNickname() + " " + channelName + " :No such channel\r\n");
 			server.sendToClient(client, ":ircserv 403 " + client->getNickname() + " " + channelName + " :No such channel\r\n");
 			continue; 
 		}
@@ -74,14 +78,17 @@ void joinCommand(Server & server, Client * client, const Message & msg) {
 			if (!targetChannel->getKey().empty()) {
 				if (providedKey != targetChannel->getKey()) {
 					server.sendToClient(client, ":ircserv 475 " + client->getNickname() + " " + channelName + " :Cannot join channel (+k)\r\n");
+					server.sendToClient(client, ":ircserv 475 " + client->getNickname() + " " + channelName + " :Cannot join channel (+k)\r\n");
 					continue;
 				}
 			}
 			if (targetChannel->getUserLimit() > 0 && targetChannel->getMembers().size() >= targetChannel->getUserLimit()) {
 				server.sendToClient(client, ":ircserv 471 " + client->getNickname() + " " + channelName + " :Cannot join channel (+l)\r\n");
+				server.sendToClient(client, ":ircserv 471 " + client->getNickname() + " " + channelName + " :Cannot join channel (+l)\r\n");
 				continue;
 			}
 			if (targetChannel->isInviteOnly() && !targetChannel->isInvited(client->getFd())) {
+				server.sendToClient(client, ":ircserv 473 " + client->getNickname() + " " + channelName + " :Cannot join channel (+i)\r\n");
 				server.sendToClient(client, ":ircserv 473 " + client->getNickname() + " " + channelName + " :Cannot join channel (+i)\r\n");
 				continue;
 			}
@@ -116,6 +123,8 @@ void kickCommand(Server & server, Client * client, const Message & msg) {
 	if (msg.args.size() < 2) {
 		server.sendToClient(client, ":ircserv 461 " + client->getNickname() + " KICK :Not enough parameters\r\n");
 		return ;
+		server.sendToClient(client, ":ircserv 461 " + client->getNickname() + " KICK :Not enough parameters\r\n");
+		return ;
 	}
 
 	std::string channelName = msg.args[0];
@@ -127,9 +136,13 @@ void kickCommand(Server & server, Client * client, const Message & msg) {
 	if (!channel) {
 		server.sendToClient(client, ":ircserv 403 " + client->getNickname() + " " + channelName + " :No such channel\r\n");
 		return ;
+		server.sendToClient(client, ":ircserv 403 " + client->getNickname() + " " + channelName + " :No such channel\r\n");
+		return ;
 	}
 
 	if (!channel->isMember(client->getFd())) {
+		server.sendToClient(client, ":ircserv 442 " + client->getNickname() + " " + channelName + " :You're not on that channel\r\n");
+		return ;
 		server.sendToClient(client, ":ircserv 442 " + client->getNickname() + " " + channelName + " :You're not on that channel\r\n");
 		return ;
 	}
@@ -137,10 +150,14 @@ void kickCommand(Server & server, Client * client, const Message & msg) {
 	if (!channel->isOperator(client->getFd())) {
 		server.sendToClient(client, ":ircserv 482 " + client->getNickname() + " " + channelName + " :You're not channel operator\r\n");
 		return ;
+		server.sendToClient(client, ":ircserv 482 " + client->getNickname() + " " + channelName + " :You're not channel operator\r\n");
+		return ;
 	}
 
 	Client* targetClient = findClientByNick(server.getClients(), targetNick);
 	if (!targetClient || !channel->isMember(targetClient->getFd())) {
+		server.sendToClient(client, ":ircserv 441 " + client->getNickname() + " " + targetNick + " " + channelName + " :They aren't on that channel\r\n");
+		return ;
 		server.sendToClient(client, ":ircserv 441 " + client->getNickname() + " " + targetNick + " " + channelName + " :They aren't on that channel\r\n");
 		return ;
 	}
@@ -160,6 +177,7 @@ void kickCommand(Server & server, Client * client, const Message & msg) {
 void	inviteCommand(Server & server, Client * client, const Message & msg) {
 	if (msg.args.size() < 2) {
 		server.sendToClient(client, ":ircserv 461 " + client->getNickname() + " INVITE :Not enough parameters\r\n");
+		server.sendToClient(client, ":ircserv 461 " + client->getNickname() + " INVITE :Not enough parameters\r\n");
 		return;
 	}
 
@@ -169,32 +187,38 @@ void	inviteCommand(Server & server, Client * client, const Message & msg) {
 
 	if (!targetClient) {
 		server.sendToClient(client, ":ircserv 401 " + client->getNickname() + " " + targetNick + " :No such nick/channel\r\n");
+		server.sendToClient(client, ":ircserv 401 " + client->getNickname() + " " + targetNick + " :No such nick/channel\r\n");
 		return;
 	}
 
 	Channel * channel = server.getChannel(channelName);
 	if (!channel) {
 		server.sendToClient(client, ":ircserv 403 " + client->getNickname() + " " + channelName + " :No such channel\r\n");
+		server.sendToClient(client, ":ircserv 403 " + client->getNickname() + " " + channelName + " :No such channel\r\n");
 		return;
 	}
 
 	if (!channel->isMember(client->getFd())) {
+		server.sendToClient(client, ":ircserv 442 " + client->getNickname() + " " + channelName + " :You're not on that channel\r\n");
 		server.sendToClient(client, ":ircserv 442 " + client->getNickname() + " " + channelName + " :You're not on that channel\r\n");
 		return;
 	}
 
 	if (channel->isMember(targetClient->getFd())) {
 		server.sendToClient(client, ":ircserv 443 " + client->getNickname() + " " + targetNick + " " + channelName + " :is already on channel\r\n");
+		server.sendToClient(client, ":ircserv 443 " + client->getNickname() + " " + targetNick + " " + channelName + " :is already on channel\r\n");
 		return;
 	}
 
 	if (channel->isInviteOnly() && !channel->isOperator(client->getFd())) {
+		server.sendToClient(client, ":ircserv 482 " + client->getNickname() + " " + channelName + " :You're not channel operator\r\n");
 		server.sendToClient(client, ":ircserv 482 " + client->getNickname() + " " + channelName + " :You're not channel operator\r\n");
 		return;
 	}
 
 	channel->addInvite(targetClient->getFd());
 
+	server.sendToClient(client, ":ircserv 341 " + client->getNickname() + " " + targetNick + " " + channelName + "\r\n");
 	server.sendToClient(client, ":ircserv 341 " + client->getNickname() + " " + targetNick + " " + channelName + "\r\n");
 
 	std::string prefix = ":" + client->getNickname() + "!" + client->getUsername() + "@" + client->getHostname();
