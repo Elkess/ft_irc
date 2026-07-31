@@ -226,6 +226,8 @@ void Server::receiveData(int _fd)
 
 	if (bytes < 0)
 	{
+		std::cout << "Connection lost with client " << _fd
+			<< " while receiving data" << std::endl;
 		removeClient(_fd);
 		return ;
 	}
@@ -333,6 +335,8 @@ void Server::sendToClient(Client* client, const std::string& msg)
 
 		if (sent == -1)
 		{
+			std::cout << "Connection lost with client " << fd
+				<< " while sending data" << std::endl;
 			removeClient(fd);
 			return ;
 		}
@@ -428,7 +432,7 @@ void Server::broadcastNickChange(Client* client,
 {
 	std::string message = ":" + oldNick + "!" +
 		client->getUsername() + "@" +
-		client->getHostname() +
+		client->getIpAddress() +
 		" NICK :" + newNick + "\r\n";
 
 	std::set<Client*> recipients;

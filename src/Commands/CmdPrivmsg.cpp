@@ -57,7 +57,7 @@ void	Server::handleChannelPrivmsg(Client &sender, const std::string &target, con
 	}
 
 	const std::string	privmsg = ":" + sender.getNickname() + "!" + sender.getUsername()
-								+ "@" + sender.getHostname() + " PRIVMSG " + target + " :"
+								+ "@" + sender.getIpAddress() + " PRIVMSG " + target + " :"
 								+ message + "\r\n";
 
 	channel->broadcast(*this, privmsg, sender);
@@ -73,7 +73,7 @@ void	Server::handleUserPrivmsg(Client &sender, const std::string& target, const 
 	}
 
 	std::string	privmsg = ":" + sender.getNickname() + "!" + sender.getUsername() 
-								+ "@" + sender.getHostname() + " PRIVMSG " + target_client->getNickname() 
+								+ "@" + sender.getIpAddress() + " PRIVMSG " + target_client->getNickname() 
 								+ " :" + message + "\r\n";
   
 	this->sendToClient(target_client, privmsg);
@@ -95,6 +95,6 @@ void	whoisCommand(Server& server, Client* client, const Message& msg) {
 		return ;
 	}
 
-	server.sendToClient(client, ":ircserv 311 " + client->getNickname() + " " + target->getNickname() + " " + target->getUsername() + " " + target->getHostname() + " * :" + target->getRealname() + "\r\n");
+	server.sendToClient(client, ":ircserv 311 " + client->getNickname() + " " + target->getNickname() + " " + target->getUsername() + " " + target->getIpAddress() + " * :" + target->getRealname() + "\r\n");
 	server.sendToClient(client, ":ircserv 318 " + client->getNickname() + " " + target_nick + " :End of WHOIS list\r\n");
 }
