@@ -11,14 +11,13 @@ std::string	toLowerCase(const std::string s)
 	return (lower_s);
 }
 
-Client*	findClientByNick(const std::map<int, Client*> &clients, const std::string& nick)
+Client*	findClientByNick(const std::map<int, Client>& clients, const std::string& nick)
 {
-	for (std::map<int, Client*>::const_iterator it = clients.begin();
+	for (std::map<int, Client>::const_iterator it = clients.begin();
 		it != clients.end(); ++it)
 	{
-		if (it->second &&
-			toLowerCase(it->second->getNickname()) == toLowerCase(nick))
-			return (it->second);
+		if (toLowerCase(it->second.getNickname()) == toLowerCase(nick))
+			return (const_cast<Client*>(&it->second));
 	}
 	return (NULL);
 }
