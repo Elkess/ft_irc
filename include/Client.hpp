@@ -21,6 +21,8 @@ class Client
     	bool 						capNegotiating;
     	unsigned int				capVersion;
     	std::set<std::string>		capabilities;
+		std::string					passwordAttempt;
+		std::string					ipAddress;
 
 	public:
 		Client();
@@ -35,6 +37,9 @@ class Client
 		const std::string&	getRealname() const;
 		const std::string&	getBuffer() const;
 		std::string&		getBuffer();
+		const std::string&	getPasswordAttempt() const;
+		const std::string&	getIpAddress() const;
+
 
 		// Setters
 		void	setNickname(const std::string& nick);
@@ -45,6 +50,8 @@ class Client
 		void	setRegistered(bool value);
 		void	setCapNegotiating(bool value);
 		void	setCapVersion(unsigned int version);
+		void	setPasswordAttempt(const std::string& pass);
+		void	setIpAddress(const std::string& ip);
 		bool	addCapability(const std::string& cap);
 		bool	removeCapability(const std::string& cap);
 		void	clearCapabilities();

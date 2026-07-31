@@ -19,6 +19,7 @@
 #include <fcntl.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
+#include <arpa/inet.h>
 
 #include "Client.hpp"
 #include "Channel.hpp"
@@ -62,6 +63,8 @@ class Server
 		// Client Management
 		void	acceptNewClient();
 		void	removeClient(int fd);
+		void	broadcastNickChange(Client* client, const std::string& oldNick,
+                         const std::string& newNick);
 
 		// Communication
 		void	receiveData(int fd);

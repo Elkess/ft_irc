@@ -60,12 +60,12 @@ void	topicCommand(Server &server, Client &client, const Message &msg)
 		return;
 	}
 	channel->setTopic(msg.trailing);
-	channel->setTopicSetter(nick + "!" + client.getUsername() + "@" + client.getHostname());
+	channel->setTopicSetter(nick + "!" + client.getUsername() + "@" + client.getIpAddress());
 	channel->setTopicTime(time(NULL));
 
 	server.broadcastToChannel(
 		*channel,
-		":" + nick + "!" + client.getUsername() + "@" + client.getHostname()
+		":" + nick + "!" + client.getUsername() + "@" + client.getIpAddress()
 		+ " TOPIC " + channel_name
 		+ " :" + msg.trailing + "\r\n"
 	);

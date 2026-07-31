@@ -20,7 +20,7 @@ void joinCommand(Server & server, Client * client, const Message & msg) {
 			const std::map<int, Client*>& members = currentChannel->getMembers();
 
 			if (members.find(client->getFd()) != members.end()) {
-				std::string prefix = ":" + client->getNickname() + "!" + client->getUsername() + "@" + client->getHostname();
+				std::string prefix = ":" + client->getNickname() + "!" + client->getUsername() + "@" + client->getIpAddress();
 				std::string partMsg = prefix + " PART :" + currentChannel->getName() + "\r\n";
 
 				server.broadcastToChannel(*currentChannel, partMsg);
@@ -95,7 +95,7 @@ void joinCommand(Server & server, Client * client, const Message & msg) {
 			targetChannel->addMember(client);
 		}
 
-		std::string prefix = ":" + client->getNickname() + "!" + client->getUsername() + "@" + client->getHostname();
+		std::string prefix = ":" + client->getNickname() + "!" + client->getUsername() + "@" + client->getIpAddress();
 		std::string joinMsg = prefix + " JOIN :" + channelName + "\r\n";
 
 		server.broadcastToChannel(*targetChannel, joinMsg);
@@ -162,7 +162,7 @@ void kickCommand(Server & server, Client * client, const Message & msg) {
 		return ;
 	}
 
-	std::string prefix = ":" + client->getNickname() + "!" + client->getUsername() + "@" + client->getHostname();
+	std::string prefix = ":" + client->getNickname() + "!" + client->getUsername() + "@" + client->getIpAddress();
 	std::string kickMsg = prefix + " KICK " + channelName + " " + targetNick + " :" + reason + "\r\n";
 	server.broadcastToChannel(*channel, kickMsg);
 
@@ -221,7 +221,7 @@ void	inviteCommand(Server & server, Client * client, const Message & msg) {
 	server.sendToClient(client, ":ircserv 341 " + client->getNickname() + " " + targetNick + " " + channelName + "\r\n");
 	server.sendToClient(client, ":ircserv 341 " + client->getNickname() + " " + targetNick + " " + channelName + "\r\n");
 
-	std::string prefix = ":" + client->getNickname() + "!" + client->getUsername() + "@" + client->getHostname();
+	std::string prefix = ":" + client->getNickname() + "!" + client->getUsername() + "@" + client->getIpAddress();
 	std::string inviteMsg = prefix + " INVITE " + targetNick + " :" + channelName + "\r\n";
 	server.sendToClient(targetClient, inviteMsg);
 }
@@ -233,7 +233,7 @@ void quitCommand(Server &server, Client *client, const Message& msg)
 		reason = msg.args[0];
 	}
 
-	std::string prefix = ":" + client->getNickname() + "!" + client->getUsername() + "@" + client->getHostname();
+	std::string prefix = ":" + client->getNickname() + "!" + client->getUsername() + "@" + client->getIpAddress();
 	std::string quitMsg = prefix + " QUIT :" + reason + "\r\n";
 
 	std::map<std::string, Channel*>& allChannels = server.getChannels();

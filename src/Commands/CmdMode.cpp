@@ -157,7 +157,7 @@ void	modeO(Server &server, Client &client, Channel& channel, bool enable, const 
 }
 
 void	modeL(Server &server, Client &client, Channel& channel, bool enable, const std::string& limit) {
-	std::string	prefix = client.getNickname() + "!" + client.getUsername() + "@" + client.getHostname();
+	std::string	prefix = client.getNickname() + "!" + client.getUsername() + "@" + client.getIpAddress();
 
 		if (!enable)
 		{
