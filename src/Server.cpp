@@ -130,10 +130,9 @@ void Server::runServer()
 
 		for (size_t i = 0; i < pollfds.size(); )
 		{
-			short &re = pollfds[i].revents;
 			int fd = pollfds[i].fd;
 
-			if (re & POLLIN)
+			if (pollfds[i].revents & POLLIN)
 			{
 				if (fd == socketFd)
 					acceptNewClient();
@@ -148,7 +147,7 @@ void Server::runServer()
 				}
 			}
 		
-			if (re & (POLLERR | POLLHUP | POLLNVAL))
+			if (pollfds[i].revents & (POLLERR | POLLHUP | POLLNVAL))
 			{
 				if (fd == socketFd)
 				{
@@ -258,6 +257,11 @@ void Server::receiveData(int fd)
 			continue;
 
 		Message msg = parseMessage(line);
+		if (line.length() > 510)
+		{
+			sendToClient(&it->second, ":ircserv 417 " + it->second.getNickname() + " :Input line was too long\r\n");
+			return ;
+		}
 
 		executeCommand(*this, &it->second, msg);
 	}
@@ -315,11 +319,6 @@ void Server::sendToClient(Client* client, const std::string& msg)
 	size_t totalSent = 0;
 	size_t len = msg.size();
 	int fd = client->getFd();
-	if (msg.length() > 512)
-	{
-		sendToClient(client, ":ircserv 417 " + client->getNickname() + " :Input line was too long\r\n");
-		return ;
-	}
 
 	while (totalSent < len)
 	{
