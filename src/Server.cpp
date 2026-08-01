@@ -208,53 +208,58 @@ void Server::acceptNewClient()
 	pollfds.push_back(pollfd);
 }
 
-void Server::receiveData(int _fd)
+void Server::receiveData(int fd)
 {
-	char	buffer[1024];
+	char buffer[1024];
 
-	ssize_t bytes = recv(_fd, buffer, sizeof(buffer) - 1, 0);
+	ssize_t bytes = recv(fd, buffer, sizeof(buffer) - 1, 0);
 	if (bytes == 0)
 	{
 		std::cout << "Client disconnected\n";
-		removeClient(_fd);
-		return ;
+		removeClient(fd);
+		return;
 	}
 
 	if (bytes < 0)
 	{
-		std::cout << "Connection lost with client " << _fd
-			<< " while receiving data" << std::endl;
-		removeClient(_fd);
-		return ;
+		std::cout << "Connection lost with client " << fd
+				  << " while receiving data" << std::endl;
+		removeClient(fd);
+		return;
 	}
 
 	buffer[bytes] = '\0';
 
-	std::map<int, Client>::iterator it = clients.find(_fd);
-
+	std::map<int, Client>::iterator it = clients.find(fd);
 	if (it == clients.end())
-		return ;
+		return;
 
-	Client& client = it->second;
-	client.appendBuffer(buffer);
+	it->second.appendBuffer(buffer);
 
-	std::string& data = client.getBuffer();
-	size_t pos;
-
-	while ((pos = data.find('\n')) != std::string::npos)
+	while (true)
 	{
+		it = clients.find(fd);
+		if (it == clients.end())
+			return;
+
+		std::string &data = it->second.getBuffer();
+
+		size_t pos = data.find('\n');
+		if (pos == std::string::npos)
+			break;
+
 		std::string line = data.substr(0, pos);
+		data.erase(0, pos + 1);
 
 		if (!line.empty() && line[line.size() - 1] == '\r')
 			line.erase(line.size() - 1);
 
-		if (!line.empty())
-		{
-			Message msg = parseMessage(line);
-			executeCommand(*this, &client, msg);
-		}
+		if (line.empty())
+			continue;
 
-		data.erase(0, pos + 1);
+		Message msg = parseMessage(line);
+
+		executeCommand(*this, &it->second, msg);
 	}
 }
 
