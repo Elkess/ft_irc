@@ -49,7 +49,7 @@ void Server::initServer()
 {
 	socketFd = socket(AF_INET, SOCK_STREAM, 0);
 	if (socketFd < 0)
-		throw std::runtime_error("Error: socke() failed.\n");
+		throw std::runtime_error("Error: socket() failed.\n");
 
 	configureSocket();
 	bindSocket();
