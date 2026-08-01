@@ -15,9 +15,9 @@ static std::string joinCaps(const std::vector<std::string>& caps)
 
 Channel* Server::addChannel(const std::string& name)
 {
-	Channel *channel = new Channel(name);
-	channels[name] = channel;
-	return (channel);
+	channels.insert(std::make_pair(name, Channel(name)));
+
+	return (&channels[name]);
 }
 
 bool Server::signalReceived = false;
@@ -38,15 +38,11 @@ Server::~Server()
 	if (socketFd >= 0)
 		close(socketFd);
 
-	for (std::map<int, Client*>::iterator it = clients.begin();
+	for (std::map<int, Client>::iterator it = clients.begin();
 		it != clients.end(); ++it)
 	{
 		close(it->first);
-		delete it->second;
 	}
-	for (std::map<std::string, Channel*>::iterator it = channels.begin();
-		it != channels.end(); ++it)
-		delete it->second;
 }
 
 void Server::initServer()
@@ -192,14 +188,14 @@ void Server::acceptNewClient()
 		throw std::runtime_error("Error: fcntl() failed.\n");
 	}
 
-	clients[client_socket_fd] = new Client(client_socket_fd);
+	clients[client_socket_fd] = Client(client_socket_fd);
 
 	char ip[INET_ADDRSTRLEN];
 
 	inet_ntop(AF_INET, &(clientAddr.sin_addr), ip,
 				INET_ADDRSTRLEN);
 
-	clients[client_socket_fd]->setIpAddress(ip);
+	clients[client_socket_fd].setIpAddress(ip);
 
 	std::cout << "New client connected: "
 			  << client_socket_fd << std::endl;
@@ -234,15 +230,15 @@ void Server::receiveData(int _fd)
 
 	buffer[bytes] = '\0';
 
-	std::map<int, Client*>::iterator it = clients.find(_fd);
+	std::map<int, Client>::iterator it = clients.find(_fd);
 
 	if (it == clients.end())
 		return ;
 
-	Client* client = it->second;
-	client->appendBuffer(buffer);
+	Client& client = it->second;
+	client.appendBuffer(buffer);
 
-	std::string& data = client->getBuffer();
+	std::string& data = client.getBuffer();
 	size_t pos;
 
 	while ((pos = data.find('\n')) != std::string::npos)
@@ -255,7 +251,7 @@ void Server::receiveData(int _fd)
 		if (!line.empty())
 		{
 			Message msg = parseMessage(line);
-			executeCommand(*this, client, msg);
+			executeCommand(*this, &client, msg);
 		}
 
 		data.erase(0, pos + 1);
@@ -266,12 +262,9 @@ void Server::removeClient(int _fd)
 {
 	close(_fd);
 
-	std::map<int, Client*>::iterator it = clients.find(_fd);
+	std::map<int, Client>::iterator it = clients.find(_fd);
 	if (it != clients.end())
-	{
-		delete it->second;
 		clients.erase(it);
-	}
 
 	for (size_t i = 0; i < pollfds.size(); ++i)
 	{
@@ -294,14 +287,14 @@ const std::string& Server::getPassword() const
 	return (password);
 }
 
-std::map<int, Client*>& Server::getClients()
+std::map<int, Client>& Server::getClients()
 {
 	return (clients);
 }
 
-std::map<std::string, Channel*>& Server::getChannels()
+std::map<std::string, Channel>& Server::getChannels()
 {
-	return (this->channels);
+	return (channels);
 }
 
 const std::vector<std::string>& Server::getSupportedCaps() const
@@ -345,7 +338,7 @@ void Server::sendToClient(Client* client, const std::string& msg)
 
 bool Server::nicknameExists(const std::string& nick)
 {
-	return (findClientByNick(this->clients, nick) != NULL);
+	return (findClientByNick(clients, nick) != NULL);
 }
 
 bool Server::hasSupportedCapability(const std::string& cap) const
@@ -380,10 +373,10 @@ bool Server::removeSupportedCapability(const std::string& cap)
 		std::vector<std::string> changes;
 		changes.push_back(cap);
 		advertiseCapDel(changes);
-		for (std::map<int, Client*>::iterator clientIt = clients.begin();
+		for (std::map<int, Client>::iterator clientIt = clients.begin();
 			clientIt != clients.end(); ++clientIt)
 		{
-			clientIt->second->removeCapability(cap);
+			clientIt->second.removeCapability(cap);
 		}
 		return (true);
 	}
@@ -396,10 +389,10 @@ void Server::advertiseCapNew(const std::vector<std::string>& caps)
 		return ;
 
 	const std::string list = joinCaps(caps);
-	for (std::map<int, Client*>::iterator it = clients.begin();
+	for (std::map<int, Client>::iterator it = clients.begin();
 		it != clients.end(); ++it)
 	{
-		Client* client = it->second;
+		Client* client = &it->second;
 		if (!client)
 			continue;
 		if (!client->isCapNegotiating() && client->getCapVersion() < 302)
@@ -414,10 +407,10 @@ void Server::advertiseCapDel(const std::vector<std::string>& caps)
 		return ;
 
 	const std::string list = joinCaps(caps);
-	for (std::map<int, Client*>::iterator it = clients.begin();
+	for (std::map<int, Client>::iterator it = clients.begin();
 		it != clients.end(); ++it)
 	{
-		Client* client = it->second;
+		Client* client = &it->second;
 		if (!client)
 			continue;
 		if (!client->isCapNegotiating() && client->getCapVersion() < 302)
@@ -437,10 +430,10 @@ void Server::broadcastNickChange(Client* client,
 
 	std::set<Client*> recipients;
 
-	for (std::map<std::string, Channel*>::iterator it = channels.begin();
+	for (std::map<std::string, Channel>::iterator it = channels.begin();
 		 it != channels.end(); ++it)
 	{
-		Channel* channel = it->second;
+		Channel* channel = &it->second;
 
 		if (channel->isMember(client->getFd()))
 		{

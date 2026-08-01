@@ -41,7 +41,7 @@ void Server::handlePrivmsg(Client &client, const Message &msg)
 
 void	Server::handleChannelPrivmsg(Client &sender, const std::string &target, const std::string &message)
 {
-	std::map<std::string, Channel*>::iterator it = this->channels.find(target);
+	std::map<std::string, Channel>::iterator it = this->channels.find(target);
 
 	if (it == this->channels.end())
 	{
@@ -49,8 +49,8 @@ void	Server::handleChannelPrivmsg(Client &sender, const std::string &target, con
 		return ;
 	}
 
-	Channel	*channel = it->second;
-	if (!channel->isMember(sender.getFd()))
+	Channel	channel = it->second;
+	if (!channel.isMember(sender.getFd()))
 	{
 		this->sendToClient(&sender, "404 " + target + " :Cannot send to channel\r\n");
 		return ;
@@ -60,7 +60,7 @@ void	Server::handleChannelPrivmsg(Client &sender, const std::string &target, con
 								+ "@" + sender.getIpAddress() + " PRIVMSG " + target + " :"
 								+ message + "\r\n";
 
-	channel->broadcast(*this, privmsg, sender);
+	channel.broadcast(*this, privmsg, sender);
 }
 
 void	Server::handleUserPrivmsg(Client &sender, const std::string& target, const std::string& message) {

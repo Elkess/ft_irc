@@ -40,8 +40,8 @@ class Server
 		std::string						password;
 		static bool						signalReceived;
 		std::vector<pollfd>				pollfds;
-		std::map<int, Client*>			clients;
-		std::map<std::string, Channel*>	channels;
+		std::map<int, Client>			clients;
+		std::map<std::string, Channel>	channels;
 		std::vector<std::string> 		supportedCaps;
 
 	public:
@@ -95,8 +95,8 @@ class Server
 
 		// Getters
 		const std::string&					getPassword() const;
-		std::map<int, Client*>&				getClients();
-		std::map<std::string, Channel*>&	getChannels();
+		std::map<int, Client>&				getClients();
+		std::map<std::string, Channel>&	getChannels();
 		const std::vector<std::string>&		getSupportedCaps() const;
 
 		// Signal Handling
