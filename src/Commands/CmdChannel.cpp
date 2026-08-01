@@ -5,6 +5,18 @@
 #include <string>
 #include <utility>
 
+Channel::Channel(){}
+
+Channel::~Channel(){}
+
+Channel::Channel(const std::string& _name) : name(_name)
+{
+    inviteOnly = false;
+    topicProtected = true;
+    userLimit = 0;
+    creationTime = time(NULL);
+}
+
 void joinCommand(Server & server, Client * client, const Message & msg) {
     if (msg.args.empty()) {
         server.sendToClient(client, ":ircserv 461 " + client->getNickname() + " JOIN :Not enough parameters\r\n");
