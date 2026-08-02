@@ -49,7 +49,10 @@ void joinCommand(Server & server, Client * client, const Message & msg) {
         if (i < keyList.size())
             providedKey = keyList[i];
 
-        if (channelName.empty() || channelName.length() > 50 || (channelName[0] != '#' && channelName[0] != '&')) {
+        for (size_t j = 0; j < channelName.length(); ++j)
+            channelName[j] = std::tolower(channelName[j]);
+
+        if (channelName.length() < 2 || channelName.length() > 50 || (channelName[0] != '#' && channelName[0] != '&')) {
             server.sendToClient(client, ":ircserv 403 " + client->getNickname() + " " + channelName + " :No such channel\r\n");
             continue; 
         }
