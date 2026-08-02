@@ -126,7 +126,7 @@ void	modeT(Channel& channel, bool enable) {
 }
 
 void	modeK(Server &server, Client &client, Channel& channel, bool enable, const std::string& key) {
-	if (key.empty())
+	if (key.empty() && enable)
 	{
 		server.sendToClient(&client, ":ircserv 461 " + client.getNickname() + " MODE :Not enough parameters\r\n");
 		return ;

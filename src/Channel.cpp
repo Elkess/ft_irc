@@ -158,6 +158,9 @@ void	Channel::removeMember(int fd, Server& server) {
 	if (this->operators.find(fd) != this->operators.end()) {
 		this->operators.erase(fd);
 	}
+	if (this->invited.find(fd) != this->invited.end()) {
+		this->invited.erase(fd);
+	}
 	if (!this->members.empty() && this->operators.empty()) {
 		std::map<int, Client*>::iterator nextInLine = this->members.begin();
 		this->addOperator(nextInLine->first);

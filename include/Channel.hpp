@@ -28,15 +28,9 @@ class	Channel
 		time_t					topicTime;
 
   public:
-		Channel(){};
-		~Channel(){};
-		Channel(const std::string& _name) : name(_name)
-		{
-			inviteOnly = false;
-			topicProtected = true;
-			userLimit = 0;
-			creationTime = time(NULL);
-		}
+		Channel();
+		~Channel();
+		Channel(const std::string& _name);
 		const std::map<int, Client*>& getMembers() const;
 		const std::string	getInfos(int fd) const;
 		const std::string	getModes() const;

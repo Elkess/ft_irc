@@ -5,6 +5,18 @@
 #include <string>
 #include <utility>
 
+Channel::Channel(){}
+
+Channel::~Channel(){}
+
+Channel::Channel(const std::string& _name) : name(_name)
+{
+    inviteOnly = false;
+    topicProtected = true;
+    userLimit = 0;
+    creationTime = time(NULL);
+}
+
 void joinCommand(Server & server, Client * client, const Message & msg) {
     if (msg.args.empty()) {
         server.sendToClient(client, ":ircserv 461 " + client->getNickname() + " JOIN :Not enough parameters\r\n");
@@ -49,7 +61,10 @@ void joinCommand(Server & server, Client * client, const Message & msg) {
         if (i < keyList.size())
             providedKey = keyList[i];
 
-        if (channelName.empty() || channelName.length() > 50 || (channelName[0] != '#' && channelName[0] != '&')) {
+        for (size_t j = 0; j < channelName.length(); ++j)
+            channelName[j] = std::tolower(channelName[j]);
+
+        if (channelName.length() < 2 || channelName.length() > 50 || (channelName[0] != '#' && channelName[0] != '&')) {
             server.sendToClient(client, ":ircserv 403 " + client->getNickname() + " " + channelName + " :No such channel\r\n");
             continue; 
         }
