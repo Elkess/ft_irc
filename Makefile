@@ -27,7 +27,7 @@ F_ROOT		=	main.cpp \
 
 ## Shell Commands:
 CXX			=	c++
-CXXFLAGS	=	-Wall -Wextra -Werror -std=c++98 -MMD -fsanitize=address
+CXXFLAGS	=	-Wall -Wextra -Werror -std=c++98 -MMD
 RM			=	rm -rf
 
 ## Includes:
