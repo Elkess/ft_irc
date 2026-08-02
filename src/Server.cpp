@@ -269,20 +269,33 @@ void Server::receiveData(int fd)
 
 void Server::removeClient(int _fd)
 {
-	close(_fd);
+	std::map<std::string, Channel>::iterator ch = channels.begin();
 
-	std::map<int, Client>::iterator it = clients.find(_fd);
-	if (it != clients.end())
-		clients.erase(it);
-
-	for (size_t i = 0; i < pollfds.size(); ++i)
+	while (ch != channels.end())
 	{
-		if (pollfds[i].fd == _fd)
+		ch->second.removeMember(_fd, *this);
+
+		if (ch->second.getMembers().empty())
+			channels.erase(ch++);
+		else
+			++ch;
+	}
+
+	std::map<int, Client>::iterator clientIt = clients.find(_fd);
+	if (clientIt != clients.end())
+		clients.erase(clientIt);
+
+	for (std::vector<pollfd>::iterator p = pollfds.begin();
+		 p != pollfds.end(); ++p)
+	{
+		if (p->fd == _fd)
 		{
-			pollfds.erase(pollfds.begin() + i);
+			pollfds.erase(p);
 			break;
 		}
 	}
+
+	close(_fd);
 }
 
 void Server::signalHandler(int signum)
