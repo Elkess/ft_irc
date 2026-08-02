@@ -193,12 +193,12 @@ void capCommand(Server& server, Client* client, const Message& msg)
 	std::string subcommand;
 
 	if (client->isRegistered())
-    {
-        server.sendToClient(client,
-            ":ircserv 462 " + client->getNickname()
-            + " :You may not reregister\r\n");
-        return ;
-    }
+	{
+		server.sendToClient(client,
+			":ircserv 462 " + client->getNickname()
+			+ " :You may not reregister\r\n");
+		return ;
+	}
 
 	if (!msg.args.empty())
 	{
@@ -294,34 +294,67 @@ void capCommand(Server& server, Client* client, const Message& msg)
 
 void passCommand(Server& server, Client* client, const Message& msg)
 {
-	if (msg.args.empty() && msg.trailing.empty())
-	{
-		server.sendToClient(client, ":ircserv 461 PASS :Not enough parameters\r\n");
-		return ;
-	}
-
 	if (client->isRegistered())
 	{
-		server.sendToClient(client, ":ircserv 462 :You may not reregister\r\n");
+		server.sendToClient(client,
+			":ircserv 462 :You may not reregister\r\n");
 		return ;
 	}
 
-	const std::string attempt = msg.args.empty() ? msg.trailing : msg.args[0];
+	std::string password;
 
-	client->setPasswordAttempt(attempt);
+	if (msg.hasTrailing)
+	{
+		if (!msg.args.empty() || msg.trailing.empty())
+		{
+			server.sendToClient(client,
+				":ircserv 461 PASS :Not enough parameters\r\n");
+			return ;
+		}
+
+		password = msg.trailing;
+	}
+	else
+	{
+		if (msg.args.size() != 1)
+		{
+			server.sendToClient(client,
+				":ircserv 461 PASS :Not enough parameters\r\n");
+			return ;
+		}
+
+		password = msg.args[0];
+	}
+
+	client->setPasswordAttempt(password);
 
 	tryRegister(server, client);
 }
 
 void nickCommand(Server& server, Client* client, const Message& msg)
 {
-	const std::string nick = msg.args.empty() ? msg.trailing : msg.args[0];
-
-	if (nick.empty())
+	if (msg.hasTrailing)
 	{
-		server.sendToClient(client, ":ircserv 431 :No nickname given\r\n");
+		server.sendToClient(client,
+			":ircserv 432 :" + msg.trailing + " :Erroneous nickname\r\n");
 		return ;
 	}
+
+	if (msg.args.empty())
+	{
+		server.sendToClient(client,
+				":ircserv 431 :No nickname given\r\n");
+		return ;
+	}
+
+	if (msg.args.size() > 1)
+	{
+		server.sendToClient(client,
+				":ircserv 432 " + msg.args[0] + " :Erroneous nickname\r\n");
+		return ;
+	}
+
+	const std::string& nick = msg.args[0];
 
 	if (!client->isValidNickname(nick))
 	{
@@ -350,21 +383,40 @@ void nickCommand(Server& server, Client* client, const Message& msg)
 
 void userCommand(Server& server, Client* client, const Message& msg)
 {
-	if (msg.args.size() != 3 || msg.trailing.empty())
-	{
-		server.sendToClient(client, ":ircserv 461 USER :Not enough parameters\r\n");
-		return ;
-	}
-
 	if (client->isRegistered())
 	{
 		server.sendToClient(client, ":ircserv 462 :You may not reregister\r\n");
 		return ;
 	}
 
+	std::string realname;
+
+	if (msg.hasTrailing)
+	{
+		if (msg.args.size() != 3 || msg.trailing.empty())
+		{
+			server.sendToClient(client,
+				":ircserv 461 USER :Not enough parameters\r\n");
+			return ;
+		}
+
+		realname = msg.trailing;
+	}
+	else
+	{
+		if (msg.args.size() != 4)
+		{
+			server.sendToClient(client,
+				":ircserv 461 USER :Not enough parameters\r\n");
+			return ;
+		}
+
+		realname = msg.args[3];
+	}
+
 	client->setUsername(msg.args[0]);
 	client->setHostname(msg.args[1]);
-	client->setRealname(msg.trailing);
+	client->setRealname(realname);
 
 	std::cout << "[USER] set — username: " << client->getUsername()
 			  << " realname: " << client->getRealname() << "\n";
