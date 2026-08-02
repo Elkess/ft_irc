@@ -30,7 +30,7 @@ class	Channel
   public:
 		Channel();
 		~Channel();
-		Channel(const std::string& _name) : name(_name);
+		Channel(const std::string& _name);
 		const std::map<int, Client*>& getMembers() const;
 		const std::string	getInfos(int fd) const;
 		const std::string	getModes() const;
