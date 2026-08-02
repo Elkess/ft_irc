@@ -49,7 +49,7 @@ void Server::initServer()
 {
 	socketFd = socket(AF_INET, SOCK_STREAM, 0);
 	if (socketFd < 0)
-		throw std::runtime_error("Error: socke() failed.\n");
+		throw std::runtime_error("Error: socket() failed.\n");
 
 	configureSocket();
 	bindSocket();
@@ -130,10 +130,9 @@ void Server::runServer()
 
 		for (size_t i = 0; i < pollfds.size(); )
 		{
-			short &re = pollfds[i].revents;
 			int fd = pollfds[i].fd;
 
-			if (re & POLLIN)
+			if (pollfds[i].revents & POLLIN)
 			{
 				if (fd == socketFd)
 					acceptNewClient();
@@ -148,7 +147,7 @@ void Server::runServer()
 				}
 			}
 		
-			if (re & (POLLERR | POLLHUP | POLLNVAL))
+			if (pollfds[i].revents & (POLLERR | POLLHUP | POLLNVAL))
 			{
 				if (fd == socketFd)
 				{
@@ -208,72 +207,95 @@ void Server::acceptNewClient()
 	pollfds.push_back(pollfd);
 }
 
-void Server::receiveData(int _fd)
+void Server::receiveData(int fd)
 {
-	char	buffer[1024];
+	char buffer[1024];
 
-	ssize_t bytes = recv(_fd, buffer, sizeof(buffer) - 1, 0);
+	ssize_t bytes = recv(fd, buffer, sizeof(buffer) - 1, 0);
 	if (bytes == 0)
 	{
 		std::cout << "Client disconnected\n";
-		removeClient(_fd);
-		return ;
+		removeClient(fd);
+		return;
 	}
 
 	if (bytes < 0)
 	{
-		std::cout << "Connection lost with client " << _fd
-			<< " while receiving data" << std::endl;
-		removeClient(_fd);
-		return ;
+		std::cout << "Connection lost with client " << fd
+				  << " while receiving data" << std::endl;
+		removeClient(fd);
+		return;
 	}
 
 	buffer[bytes] = '\0';
 
-	std::map<int, Client>::iterator it = clients.find(_fd);
-
+	std::map<int, Client>::iterator it = clients.find(fd);
 	if (it == clients.end())
-		return ;
+		return;
 
-	Client& client = it->second;
-	client.appendBuffer(buffer);
+	it->second.appendBuffer(buffer);
 
-	std::string& data = client.getBuffer();
-	size_t pos;
-
-	while ((pos = data.find('\n')) != std::string::npos)
+	while (true)
 	{
+		it = clients.find(fd);
+		if (it == clients.end())
+			return;
+
+		std::string &data = it->second.getBuffer();
+
+		size_t pos = data.find('\n');
+		if (pos == std::string::npos)
+			break;
+
 		std::string line = data.substr(0, pos);
+		data.erase(0, pos + 1);
 
 		if (!line.empty() && line[line.size() - 1] == '\r')
 			line.erase(line.size() - 1);
 
-		if (!line.empty())
+		if (line.empty())
+			continue;
+
+		Message msg = parseMessage(line);
+		if (line.length() > 510)
 		{
-			Message msg = parseMessage(line);
-			executeCommand(*this, &client, msg);
+			sendToClient(&it->second, ":ircserv 417 " + it->second.getNickname() + " :Input line was too long\r\n");
+			return ;
 		}
 
-		data.erase(0, pos + 1);
+		executeCommand(*this, &it->second, msg);
 	}
 }
 
 void Server::removeClient(int _fd)
 {
-	close(_fd);
+	std::map<std::string, Channel>::iterator ch = channels.begin();
 
-	std::map<int, Client>::iterator it = clients.find(_fd);
-	if (it != clients.end())
-		clients.erase(it);
-
-	for (size_t i = 0; i < pollfds.size(); ++i)
+	while (ch != channels.end())
 	{
-		if (pollfds[i].fd == _fd)
+		ch->second.removeMember(_fd, *this);
+
+		if (ch->second.getMembers().empty())
+			channels.erase(ch++);
+		else
+			++ch;
+	}
+
+	std::map<int, Client>::iterator clientIt = clients.find(_fd);
+	if (clientIt != clients.end())
+		clients.erase(clientIt);
+
+	for (std::vector<pollfd>::iterator p = pollfds.begin();
+		 p != pollfds.end(); ++p)
+	{
+		if (p->fd == _fd)
 		{
-			pollfds.erase(pollfds.begin() + i);
+			pollfds.erase(p);
 			break;
 		}
 	}
+
+	close(_fd);
 }
 
 void Server::signalHandler(int signum)
@@ -310,11 +332,6 @@ void Server::sendToClient(Client* client, const std::string& msg)
 	size_t totalSent = 0;
 	size_t len = msg.size();
 	int fd = client->getFd();
-	if (msg.length() > 512)
-	{
-		sendToClient(client, ":ircserv 417 " + client->getNickname() + " :Input line was too long\r\n");
-		return ;
-	}
 
 	while (totalSent < len)
 	{
