@@ -8,6 +8,7 @@ An RFC-compliant Internet Relay Chat (IRC) server written in C++ 98. This projec
 
 ## Table of Contents
 - [Description](#description)
+- [Visual Guide](#visual-guide)
 - [Project Architecture and File Structure](#project-architecture-and-file-structure)
 - [Team Contributions](#team-contributions)
 - [Features](#features)
@@ -27,6 +28,22 @@ An RFC-compliant Internet Relay Chat (IRC) server written in C++ 98. This projec
 The ft_irc project focuses on understanding low-level network socket programming, the TCP/IP protocol suite, and non-blocking I/O multiplexing using a single poll() loop (or system equivalent). 
 
 The server acts as a central hub that manages incoming TCP client connections, parses the incoming IRC command streams (including handling fragmented or partial packets), and dispatches messages to appropriate recipients or channels.
+
+---
+
+## Visual Guide
+
+To better understand the IRC protocol, socket programming, and the internal architecture of this project, we've created a comprehensive visual guide that explains everything from the networking concepts to the implementation details of our server.
+
+### Architecture Overview
+
+<p align="center">
+  <img src="./visual_guide.png" alt="IRC Architecture & Socket Programming Visual Guide" width="100%">
+</p>
+
+For an interactive version of the diagram, open it in **tldraw**:
+
+🔗 https://www.tldraw.com/p/R2ckV7zt6XUEgZdikje-A?d=v445.895.2506.1656.page
 
 ---
 
